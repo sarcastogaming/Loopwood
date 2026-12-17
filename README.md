@@ -1,0 +1,47 @@
+# Loopwood: Every Morning Again
+
+![Loopwood: Every Morning Again](release/cover.png)
+
+A top-down pixel-art adventure about living the same morning over and over.
+
+You wake in the Hollow Glade beside an old sundial. When its shadow reaches the mark, or your hearts run out, the morning starts again. Every token you carried is banked, and you spend them on upgrades that carry over: faster feet, a longer dawn, a sharper sword. Each loop gets you a little further: a village, a forge, a burning frontier, a frozen pass, a city of lanterns, and the question of who stopped the clock.
+
+- **Play in your browser:** _itch.io link coming soon_
+- **Made by:** Sarcasto Gaming
+
+## Features
+
+- An incremental time loop: short runs, permanent upgrades, and a world that opens up as you grow stronger.
+- Over a dozen regions, from forest and village to desert, moor and a sunken clockwork foundry.
+- Swordplay, plus spells you earn along the way: orbiting knives, chain lightning, a beam of sunlight, and an echo of yourself.
+- Puzzles worked out from clues scattered through the world, with no hand-holding.
+- Odd jobs and stories in the city of Varenhall, a stealthy palace, and a finale at the top of a clock tower.
+- Your save lives in your browser, and you can export it as a code to back it up or move it.
+
+## Controls
+
+| Action | Keys |
+|---|---|
+| Walk | Arrows or WASD (touch: hold where you want to go) |
+| Talk, read, use | E or Enter |
+| Strike | Space, J or K |
+| Dash | Shift or L |
+| Satchel and journal | I, Tab or Q |
+| End the loop early and bank your purse | Hold R for 2.5 seconds |
+| Upgrade screen | 1 to 6 buy, Enter starts the next loop |
+
+Spells you learn later add their own keys, and the in-game Tutorial tab explains each one as it opens up.
+
+## Running it yourself
+
+The whole game is one file: `index.html`. Open it in any modern browser. It needs an internet connection only for its fonts.
+
+## Credits
+
+- Game design and direction: Sarcasto Gaming
+- Code, writing and pixel art made with the help of Claude (Anthropic)
+- Fonts: [Jacquard 12](https://fonts.google.com/specimen/Jacquard+12) and [Alegreya Sans](https://fonts.google.com/specimen/Alegreya+Sans), both under the SIL Open Font License, served by Google Fonts
+
+## License
+
+MIT. See [LICENSE](LICENSE). You may use, change and share this game, as long as you keep the copyright notice.

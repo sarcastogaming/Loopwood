@@ -1,0 +1,5 @@
+# Tester wiki: full of spoilers, kept private
+wiki/
+
+# Built release files
+release/*.zip
