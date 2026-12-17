@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Building the Loopwood wiki</title></head>
+<body>
+<p id="status">Building…</p>
+<script src="notes.js"></script>
+<script src="textscan.js"></script>
+<script>
+(async()=>{
+const N=window.WIKI_NOTES,TS=window.TextScan,status=t=>document.getElementById('status').textContent=t;
+const fr=document.createElement('iframe');fr.style.cssText='width:800px;height:600px';fr.src='../index.html';document.body.appendChild(fr);
+await new Promise(r=>fr.onload=r);
+for(let k=0;k<100&&!fr.contentWindow.__LW;k++)await new Promise(r=>setTimeout(r,100));
+const W=fr.contentWindow,ev=W.__LW;if(!ev){status('ERROR: game hook missing');return}
+const tryv=(f,d)=>{try{return f()}catch(e){return d}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>String(s).replace(/^\[[a-z]+\]/,'');
+const cov=[];const warn=(k,m)=>cov.push([k,m]);
+
+/* ---------- regions ---------- */
+const R={};for(const r of N.regions)R[r.id]=r;
+const band=(bands,x)=>{for(const[a,b,id]of bands)if(x>=a&&x<=b)return id;return null};
+const regionAt=(x,y)=>y<56?(x>=436?'city':band(N.westBands,x)):(x>=436?'deep':band(N.underBands,x));
+const regionOf=n=>n.ctw?'tower':n.gl?'gloam':n.bd?'badlands':n.cw?'clock':regionAt(n.tx,n.ty);
+
+/* ---------- zone tables ---------- */
+const ZT={ZN:tryv(()=>ev('ZN'),{}),BDZ:tryv(()=>ev('BDZ'),{}),GLZ:tryv(()=>ev('GLZ'),{}),CTWZ:tryv(()=>ev('CTWZ'),{}),CWZA:tryv(()=>ev('CWZA'),[]),CWSUMP:tryv(()=>ev('CWSUMP'),null)};
+const zonesFor=r=>{const out=[];for(const z of r.zones||[]){const[t,k]=z.split(':');const tb=ZT[t];if(!tb)continue;if(t==='CWSUMP'){out.push(tb);continue}if(k==='*')for(const v of Object.values(tb))out.push(v);else if(tb[k])out.push(tb[k]);else warn('zone',z+' not found')}return out.filter(Boolean)};
+const usedZ=new Set();for(const r of N.regions)for(const z of r.zones||[]){const[t,k]=z.split(':');if(k&&k!=='*')usedZ.add(t+':'+k);if(k==='*')usedZ.add(t+':*')}
+for(const k of Object.keys(ZT.ZN))if(!usedZ.has('ZN:'+k))warn('zone','ZN.'+k+' is in no region');
+
+/* ---------- enemies ---------- */
+const ET=ev('ETYPE'),spawn={};
+for(const tb of['ESPAWN','E3','E4','ECITY','EDEEP']){const a=tryv(()=>ev(tb),[]);for(const[k,x,y]of a){const r=regionAt(x,y);spawn[k]=spawn[k]||{};spawn[k][r]=(spawn[k][r]||0)+1}}
+const enemies=Object.keys(ET).map(k=>{const e=ET[k],n=N.enemies[k];if(!n)warn('enemy',k+' has no entry in notes.enemies');return{k,...e,name:n?n.name:k,where:n?n.where:'',notes:n?n.notes:'',boss:n&&n.boss,sp:spawn[k]}});
+
+/* ---------- upgrades ---------- */
+const UP=ev('UP'),KNOW=ev('KNOW'),cats=[['ORDER','The loop'],['COMBAT','Combat'],['ARCANE','Arcane'],['RIME','Rime']],catOf={};
+for(const[v,l]of cats)for(const id of tryv(()=>ev(v),[]))catOf[id]=l;
+const cost=(id,l)=>tryv(()=>ev(`cost(${JSON.stringify(id)},${l})`),null),nf=v=>tryv(()=>ev(`nf(${JSON.stringify(v)})`),String(v));
+const ups=Object.keys(UP).map(id=>{const u=UP[id],max=tryv(()=>u.max,0),base=u.max0||max;let total=0;for(let l=0;l<base;l++){const c=cost(id,l);if(typeof c==='number')total+=c}
+ const f=l=>tryv(()=>u.fmt?u.fmt(u.val(l)):String(u.val(l)),'');
+ return{id,name:u.name,tag:u.tag||'',desc:u.desc||'',max:base,res:max>base?max:0,first:cost(id,0),total,v1:f(1),vmax:f(base),cat:catOf[id]||(KNOW.includes(id)?'Hidden knowledge':'Other'),hidden:KNOW.includes(id)}});
+
+/* ---------- items ---------- */
+const ITEMS=ev('ITEMS');
+
+/* ---------- NPCs ---------- */
+const NPCS=ev('NPCS'),CHA=tryv(()=>ev('CHA'),{}),npcs=[];
+const follow=src=>{const seen=new Set();let all=src,q=[src];while(q.length){const t=q.pop();for(const m of t.matchAll(/\b([a-zA-Z]\w*(?:Lines|Base|Talk|Say))\(/g)){if(seen.has(m[1]))continue;seen.add(m[1]);const f=tryv(()=>ev(m[1]),null);if(typeof f==='function'){const fs=f.toString();all+='\n'+fs;q.push(fs)}}}return all};
+for(const n of NPCS){const src=follow([n.lines,n.act,n.verb].filter(f=>typeof f==='function').map(f=>f.toString()).join('\n'));
+ const gives=[...new Set([...src.matchAll(/S\.tl\.push\('(\w+)'\)/g)].map(m=>m[1]))],teaches=[...new Set([...src.matchAll(/learn\('(\w+)'/g)].map(m=>m[1]).concat([...src.matchAll(/for\(const id of\[([^\]]+)\]\)if\(!S\.know/g)].flatMap(m=>m[1].match(/\w+/g))))],quests=[...new Set([...src.matchAll(/q(?:At|Fin)\('(\w+)'/g)].map(m=>m[1]))];
+ const r0=tryv(()=>typeof n.lines==='function'?n.lines():null,null),lit=[n.lines,n.l,n.text,r0,r0&&r0.l].filter(Array.isArray).flat().filter(x=>typeof x==='string');const strs=[...new Set(lit.concat(TS.scan(src).filter(t=>TS.prose(t.s)).map(t=>t.s)))];
+ let first='';const r=tryv(()=>typeof n.lines==='function'?n.lines():null,null);if(Array.isArray(r))first=r[0];else if(Array.isArray(n.lines))first=n.lines[0];else if(r&&r.l)first=r.l[0];
+ const reg=regionOf(n);if(!reg)warn('npc',`${n.id} (${n.name}) at ${n.tx},${n.ty} has no region`);
+ npcs.push({id:n.id,name:n.name,person:!n.hidden,reg,tx:n.tx,ty:n.ty,cha:n.cha??CHA[n.id],first:strip(first||''),gives,teaches,quests,strs,fn:(typeof n.lines==='function'&&n.lines.name&&n.lines.name!=='lines'?n.lines.name:'')||((/\b(\w+Lines)\(/.exec(String(n.lines))||[])[1]||''),note:N.npc[n.id]||''})}
+const giver={},teacher={};for(const n of npcs){for(const g of n.gives)(giver[g]=giver[g]||[]).push(n.name);for(const t of n.teaches)(teacher[t]=teacher[t]||[]).push(n.name)}
+for(const id of KNOW)if(!teacher[id]&&!N.know[id])warn('know',id+' has no known teacher');
+
+/* ---------- quests ---------- */
+const QUESTS=ev('QUESTS'),QREP=tryv(()=>ev('QREP'),{}),qnpc={};for(const n of npcs)for(const q of n.quests)(qnpc[q]=qnpc[q]||[]).push(n.name);
+
+/* ---------- tutorial ---------- */
+const skip=new Set(['Satchel','Save code','Sound','Number format','Start over']),tut=[];
+for(const h of fr.contentDocument.querySelectorAll('h2')){const t=h.textContent.trim().replace(/Close$/,'');if(skip.has(t))continue;const d=h.parentElement.cloneNode(true);d.querySelectorAll('button,input,script').forEach(x=>x.remove());tut.push(d.innerHTML)}
+
+/* ---------- render ---------- */
+status('Rendering');
+const D=new Date(),stamp=`${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,'0')}-${String(D.getDate()).padStart(2,'0')}`;
+const regName=id=>R[id]?R[id].name:'Unplaced';
+const sec=(id,title,inner)=>`<section id="${id}"><h2>${title}</h2>${inner}</section>`;
+const table=(cols,rows,cls='')=>`<div class="scroll"><table class="${cls}"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const row=(cells,extra='')=>`<tr data-s ${extra}>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+const fmt=v=>typeof v==='number'?esc(nf(v)):'';
+const counts=[['Regions',N.regions.length],['Enemy types',enemies.length],['Upgrades',ups.length],['Items',Object.keys(ITEMS).length],['Quests',QUESTS.length],['People',npcs.filter(n=>n.person).length]];
+
+const route=N.regions.map(r=>`<a href="#r-${r.id}" class="step"><b>${esc(r.name)}</b><span>${esc(r.phase)}</span></a>`).join('');
+
+const atlas=N.regions.map(r=>{const zs=zonesFor(r),people=npcs.filter(n=>n.reg===r.id&&n.person),things=npcs.filter(n=>n.reg===r.id&&!n.person),foes=enemies.filter(e=>(e.sp&&e.sp[r.id])||(e.where&&r.name&&e.where.includes(r.name.replace(/^The /,''))));
+ return `<article id="r-${r.id}" class="card" data-s><h3>${esc(r.name)} <small>${esc(r.phase)}</small></h3><p>${esc(r.text)}</p><p class="how"><b>Getting there:</b> ${esc(r.how)}</p>
+ ${zs.length?`<p><b>Areas:</b> ${zs.map(z=>`${esc(z[0])}${z[1]?` <i>(${esc(z[1])})</i>`:''}`).join(' · ')}</p>`:''}
+ ${people.length?`<p><b>People:</b> ${people.map(n=>`<a href="#n-${esc(n.id)}">${esc(n.name)}</a>`).join(', ')}</p>`:''}
+ ${foes.length?`<p><b>Foes:</b> ${foes.map(e=>`<a href="#e-${e.k}">${esc(e.name)}</a>`).join(', ')}</p>`:''}
+ ${things.length?`<details><summary>${things.length} objects, signs and doors</summary><p>${things.map(n=>`<a href="#n-${esc(n.id)}">${esc(n.name)}</a>`).join(', ')}</p></details>`:''}</article>`}).join('');
+
+const ord=Object.keys(N.enemies),byOrd=(a,b)=>(ord.indexOf(a.k)+1||999)-(ord.indexOf(b.k)+1||999);const bossRows=enemies.filter(e=>e.boss).sort(byOrd),foeRows=enemies.filter(e=>!e.boss).sort(byOrd);
+const erow=e=>row([`<b id="e-${e.k}">${esc(e.name)}</b><br><code>${e.k}</code>`,fmt(e.hp),fmt(e.dmg),fmt(e.armor||0),fmt(e.spd),fmt(e.drop),esc(e.where)+(e.sp?'<br><small>'+Object.entries(e.sp).map(([r,c])=>`${esc(regName(r))} ×${c}`).join(', ')+'</small>':''),esc(e.notes)]);
+const bestiary=`<p class="lead">Stats are base values from the game. Clock Tower foes scale their health to your sword damage. Drop is the token value before Gilded Touch.</p><h3>Bosses</h3>${table(['Name','HP','Damage','Armor','Speed','Drop','Where','Notes'],bossRows.map(erow),'stack')}<h3>Foes</h3>${table(['Name','HP','Damage','Armor','Speed','Drop','Where','Notes'],foeRows.map(erow),'stack')}`;
+
+const catList=[...new Set(ups.map(u=>u.cat))];
+const upgrades=`<p class="lead">"First" is the price of level 1; "To max" is the total to reach the normal maximum. ✦ marks upgrades the Praying Knight lets climb further. Hidden knowledge only reaches the shop once someone teaches it.</p>`+catList.map(c=>`<h3>${esc(c)}</h3>`+table(['Upgrade','What it does','Max','Level 1','At max','First','To max','Learned from'],ups.filter(u=>u.cat===c).map(u=>row([`<b>${esc(u.name)}</b><br><code>${u.id}</code>`,`${esc(u.tag)}${u.tag?'. ':''}${esc(u.desc)}`,u.max+(u.res?` <span class="acc">✦${u.res}</span>`:''),esc(u.v1),esc(u.vmax),fmt(u.first),fmt(u.total),esc(u.hidden?((teacher[u.id]||[]).join(', ')||N.know[u.id]||'?'):'Shop')])),'stack')).join('');
+
+const powers=N.powers.map(p=>`<article class="card" data-s><h3>${esc(p.name)}${p.keys?` <small>${esc(p.keys)}</small>`:''}</h3><p>${esc(p.how)}</p>${p.ups?`<p><b>Upgrades:</b> ${p.ups.map(id=>UP[id]?esc(UP[id].name):`<span class="warn">${id}?</span>`).join(', ')}</p>`:''}</article>`).join('');
+
+const items=table(['Item','Description','Given by'],Object.entries(ITEMS).map(([k,v])=>row([`<b>${esc(v.name)}</b><br><code>${k}</code>`,esc(v.desc),esc((giver[k]||[]).join(', '))])),'stack');
+
+const quests=QUESTS.map(q=>`<article class="card" data-s id="q-${q.id}"><h3>${esc(q.name)} <small>${q.id}${QREP[q.id]!=null?` · resets each dawn; replayable without reward once step ${QREP[q.id]} is reached`:' · kept across loops'}</small></h3>${qnpc[q.id]?`<p><b>Involves:</b> ${esc(qnpc[q.id].join(', '))}</p>`:''}<ol class="stages">${Object.entries(q.txt||{}).map(([s,t])=>`<li><b>Step ${esc(s)}</b> ${esc(t)}</li>`).join('')}</ol></article>`).join('');
+
+const puzzles=N.puzzles.map(p=>`<article class="card" data-s><h3>${esc(p.name)} <small>${esc(p.where)}</small></h3><p><b>Clue:</b> ${esc(p.hint)}</p><details><summary>Show the solution</summary><p>${esc(p.sol)}</p></details></article>`).join('');
+
+const npcCard=n=>`<article class="card npc" data-s id="n-${esc(n.id)}"><h3>${esc(n.name)} <small>${esc(regName(n.reg))}${n.cha?` · needs Charisma ${n.cha}`:''}</small></h3>${n.note?`<p>${esc(n.note)}</p>`:''}${n.first?`<p class="say">“${esc(n.first)}”</p>`:''}
+ ${n.gives.length?`<p><b>Gives:</b> ${n.gives.map(g=>esc(ITEMS[g]?ITEMS[g].name:g)).join(', ')}</p>`:''}${n.teaches.length?`<p><b>Teaches:</b> ${n.teaches.map(t=>esc(UP[t]?UP[t].name:t)).join(', ')}</p>`:''}${n.quests.length?`<p><b>Quests:</b> ${n.quests.map(q=>`<a href="#q-${q}">${esc((QUESTS.find(x=>x.id===q)||{}).name||q)}</a>`).join(', ')}</p>`:''}
+ <p class="src">id <code>${esc(n.id)}</code>${n.fn?` · dialogue in <code>${esc(n.fn)}</code>`:''} · tile ${n.tx},${n.ty} · <a href="#text" data-npc="${esc(n.id)}">all ${n.strs.length} lines</a></p></article>`;
+const byReg=list=>N.regions.concat([{id:null,name:'Unplaced'}]).map(r=>{const l=list.filter(n=>n.reg===r.id);return l.length?`<h3>${esc(r.name)}</h3><div class="grid">${l.map(npcCard).join('')}</div>`:''}).join('');
+
+const story=`<details><summary>Show the full story (spoilers)</summary>${N.story.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`;
+const testing=`<ul>${N.testing.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+const changes=`<ol class="changes">${N.changelog.map(([v,t])=>`<li><b>${esc(v)}</b> ${esc(t)}</li>`).join('')}</ol>`;
+const textSec=`<p class="lead">Every banner, floating message and line of dialogue in the game, with the line in <code>index.html</code> where it lives. Search filters this too. Text in braces is filled in by the game.</p><div class="tabs" id="ttabs"></div><div id="tlist"><p>Loading text…</p></div>`;
+const covSec=cov.length?table(['Kind','Needs attention'],cov.map(([k,m])=>row([esc(k),esc(m)]))):'<p>Nothing missing. Every enemy, zone, NPC and hidden knowledge entry is covered.</p>';
+
+const nav=[['start','Start here'],['atlas','Atlas'],['bestiary','Bestiary'],['upgrades','Upgrades'],['powers','Powers'],['items','Items'],['quests','Quests'],['puzzles','Puzzles'],['people','People'],['objects','Objects'],['text','All text'],['guide','Guide'],['maint','Maintenance']];
+const css=`:root{color-scheme:dark;--bg:#0f1d16;--bg2:#15291f;--ink:#efe4c8;--mute:#b9c5a6;--gold:#f2c14e;--parch:#ecdcb4;--ember:#e0663a;--line:#2c4434;--chip:#203a2b;--bd:#3a5a3a;--nav:#0b1610;--hd:#1d3a2a;--on:#1a1206;--sh:#000}
+:root[data-theme=light]{color-scheme:light;--bg:#f3ead3;--bg2:#fbf5e4;--ink:#2a2418;--mute:#5f5846;--gold:#7a4f00;--parch:#3e3118;--ember:#a8401a;--line:#d9cba8;--chip:#efe3c4;--bd:#cdbb8e;--nav:#efe3c4;--hd:#e6d6ad;--on:#fff8e6;--sh:transparent}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f3ead3;--bg2:#fbf5e4;--ink:#2a2418;--mute:#5f5846;--gold:#7a4f00;--parch:#3e3118;--ember:#a8401a;--line:#d9cba8;--chip:#efe3c4;--bd:#cdbb8e;--nav:#efe3c4;--hd:#e6d6ad;--on:#fff8e6;--sh:transparent}}
+
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}code{font-size:.85em;color:var(--mute);overflow-wrap:anywhere}small{color:var(--mute);font-weight:400;font-size:.8em}
+header{background:linear-gradient(180deg,var(--hd),var(--bg));border-bottom:2px solid var(--bd);padding:28px 16px 22px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}h1{font:400 clamp(44px,8vw,76px)/1 "Jacquard 12",serif;color:var(--gold);margin:0;text-shadow:0 3px 0 var(--sh)}
+.sub{font:800 20px/1.3 "Alegreya Sans SC",sans-serif;color:var(--parch);margin:6px 0 4px}.stamp{color:var(--mute);font-size:14px;margin:0}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0}.figs div{display:flex;flex-direction:column}.figs b{font-size:32px;color:var(--gold);line-height:1}.figs span{color:var(--mute);font-size:14px}
+.route{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.step{flex:none;background:var(--chip);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;position:relative}.step span{font-size:13px;color:var(--mute)}.step:hover{border-color:var(--gold)}
+nav{position:sticky;top:0;z-index:5;background:var(--nav);border-bottom:1px solid var(--line)}nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:8px 16px}nav a{flex:none;text-decoration:none;color:var(--parch);padding:8px 10px;border-radius:4px;font-weight:700;font-size:15px}nav a:hover{background:var(--chip)}
+#q{flex:1 0 180px;font:16px inherit;padding:9px 12px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--ink);margin-left:8px}#q:focus{outline:2px solid var(--gold)}
+section{padding:28px 0 8px;border-bottom:1px solid var(--line)}h2{font:800 32px/1.1 "Alegreya Sans SC",sans-serif;color:var(--gold);margin:0 0 14px}h3{font-size:20px;margin:22px 0 8px;color:var(--parch)}
+.lead{color:var(--mute);max-width:75ch}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 12px}.card h3{margin:0 0 6px}.card p{margin:6px 0}.grid .card{margin:0}
+.say{font-style:italic;color:var(--parch)}.src{font-size:14px;color:var(--mute)}.how{color:var(--parch)}.acc{color:var(--gold)}.warn{color:var(--ember)}
+details{margin:8px 0}summary{cursor:pointer;color:var(--gold);font-weight:700;padding:6px 0;min-height:32px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 14px}th{text-align:left;background:var(--chip);color:var(--parch);padding:8px;position:sticky;top:0}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.stages{padding-left:20px}.stages li{margin:4px 0}.changes li{margin:6px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tabs button{font:700 15px inherit;padding:9px 14px;border-radius:6px;border:1px solid var(--bd);background:var(--bg2);color:var(--parch);cursor:pointer;min-height:44px}.tabs button[aria-pressed=true]{background:var(--gold);color:var(--on);border-color:var(--gold)}
+.tl{list-style:none;padding:0;margin:0}.tl li{padding:7px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:5.5em 1fr;gap:10px}.tl .ln{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}.tl .t{white-space:pre-wrap}
+.guide h2{font-size:22px;color:var(--parch);margin:18px 0 6px}.guide ul{margin:4px 0}
+footer{color:var(--mute);padding:24px 0 40px;font-size:14px}[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}`;
+
+const runtime=`{const q=document.getElementById('q'),list=document.getElementById('tlist'),tabs=document.getElementById('ttabs');let TX=null,cur='banners',only=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+const T=[['banners','Notifications'],['floats','Floating messages'],['npcs','Dialogue by character'],['other','Everything else']];
+tabs.innerHTML=T.map(([k,l])=>'<button type="button" data-k="'+k+'" aria-pressed="'+(k===cur)+'">'+l+'</button>').join('');
+const items=s=>'<ul class="tl">'+s.map(x=>'<li data-s><span class="ln">line '+x.line+'</span><span class="t">'+esc(x.s)+(x.sub?'<br><small>'+esc(x.sub)+'</small>':'')+'</span></li>').join('')+'</ul>';
+function draw(){if(!TX)return;const f=(q.value||'').toLowerCase();let h='';
+ if(cur==='banners'||cur==='floats')h=items(TX[cur].filter(x=>!f||(x.s+' '+(x.sub||'')).toLowerCase().includes(f)));
+ else{const g=cur==='npcs'?TX.npcs.filter(n=>!only||n.id===only):TX.other;h=g.map(n=>{const l=n.text.filter(x=>!f||x.s.toLowerCase().includes(f)||(n.name||'').toLowerCase().includes(f));if(!l.length)return'';return '<details'+(only||f?' open':'')+'><summary>'+esc(n.name||n.fn)+' <small>'+l.length+' lines'+(n.where?' · '+esc(n.where):'')+'</small></summary>'+items(l)+'</details>'}).join('');if(only)h='<p><button type="button" id="clr">Show every character</button></p>'+h}
+ list.innerHTML=h||'<p>No text matches.</p>';const c=document.getElementById('clr');if(c)c.onclick=()=>{only=null;draw()}}
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;only=null;for(const x of tabs.children)x.setAttribute('aria-pressed',x===b);draw()};
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-npc]');if(!a)return;only=a.dataset.npc;cur='npcs';for(const x of tabs.children)x.setAttribute('aria-pressed',x.dataset.k==='npcs');draw()});
+fetch('text.json').then(r=>r.json()).then(j=>{TX=j;draw()}).catch(()=>{list.innerHTML='<p>The text file did not load.</p>'});
+q.addEventListener('input',()=>{const f=q.value.toLowerCase();for(const el of document.querySelectorAll('section [data-s]'))if(!el.closest('#tlist'))el.hidden=!!f&&!el.textContent.toLowerCase().includes(f);draw()});}`;
+
+const body=`<header><div class="wrap"><h1>Loopwood</h1><p class="sub">Tester wiki: every place, foe, upgrade, quest and line of text</p><p class="stamp">Built ${stamp} from the game file · ${esc(N.updated)} · spoilers are folded away</p>
+<div class="figs">${counts.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div><div class="route">${route}</div></div></header>
+<nav><div class="wrap">${nav.map(([i,l])=>`<a href="#${i}">${l}</a>`).join('')}<input id="q" type="search" placeholder="Search the wiki" aria-label="Search the wiki"></div></nav>
+<main class="wrap">
+${sec('start','Start here',`<h3>For testers</h3>${testing}<h3>Story</h3>${story}<h3>Recent changes</h3>${changes}`)}
+${sec('atlas','Atlas',atlas)}
+${sec('bestiary','Bestiary',bestiary)}
+${sec('upgrades','Upgrades',upgrades)}
+${sec('powers','Powers and spells',`<div class="grid">${powers}</div>`)}
+${sec('items','Items',`<p class="lead">Everything that can sit in your satchel. "Given by" lists the people or objects whose dialogue hands it over; items found on the ground or dropped by bosses show none.</p>${items}`)}
+${sec('quests','Quests',`<p class="lead">Journal text for every step, straight from the game.</p><div class="grid">${quests}</div>`)}
+${sec('puzzles','Puzzles and solutions',`<div class="grid">${puzzles}</div>`)}
+${sec('people','People',byReg(npcs.filter(n=>n.person)))}
+${sec('objects','Objects, signs and doors',`<p class="lead">Everything you can read, open, turn or ring.</p>`+byReg(npcs.filter(n=>!n.person)))}
+${sec('text','All text',textSec)}
+${sec('guide','Guide',`<p class="lead">The in-game Tutorial, copied from the build.</p><div class="guide">${tut.map(t=>`<div data-s>${t}</div>`).join('')}</div>`)}
+${sec('maint','Maintenance',`<p class="lead">Gaps the build found between the game and the hand-kept notes (wiki/notes.js).</p>${covSec}`)}
+</main><footer class="wrap">Generated by wiki/build.mjs from index.html and wiki/notes.js. Not for publication.</footer>`;
+
+const npcText=npcs.filter(n=>n.strs.length).map(n=>({id:n.id,name:n.name,where:regName(n.reg),fn:n.fn,strs:n.strs}));
+document.documentElement.innerHTML=`<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loopwood tester wiki</title><meta name="claude:search" content="A tester wiki for the game Loopwood. It lists every region, enemy, upgrade, power, item, quest, NPC and puzzle solution, plus every notification and line of dialogue with its source line. Dark forest-green pages with gold headings and a search box; a game guide or bestiary."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Alegreya+Sans:wght@400;700;800&family=Alegreya+Sans+SC:wght@700;800&display=swap" rel="stylesheet"><style>${css}</style></head><body>${body}<script type="application/json" id="npctext">${JSON.stringify(npcText).replace(/</g,'\\u003c')}<\/script><script type="application/json" id="covdata">${JSON.stringify(cov).replace(/</g,'\\u003c')}<\/script><script type="text/x-wiki">${runtime}<\/script></body>`;
+document.body.setAttribute('data-built','1');
+})().catch(e=>{document.body.setAttribute('data-error',String(e&&e.stack||e))});
+</script>
+</body></html>

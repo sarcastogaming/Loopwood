@@ -36,6 +36,12 @@ Spells you learn later add their own keys, and the in-game Tutorial tab explains
 
 The whole game is one file: `index.html`. Open it in any modern browser. It needs an internet connection only for its fonts.
 
+## Tester wiki (spoilers!)
+
+The `wiki/` folder holds a full guide for testers. It covers every region, enemy, upgrade, item, quest, character and puzzle solution, plus every line of text in the game. **It spoils the whole story**, so skip it if you want to play fresh.
+
+The guide is generated from `index.html`. To rebuild it after changing the game, run `node wiki/build.mjs` (needs Node.js and Chrome or Edge). The built pages are in `wiki/out/`. See [wiki/README.md](wiki/README.md) for details.
+
 ## Credits
 
 - Game design and direction: Sarcasto Gaming
