@@ -6,6 +6,7 @@ window.WIKI_NOTES={
 updated:'Final act complete (Iron Door, Clock Tower, Regent, ending)',
 
 changelog:[
+ ['Spire 21-50','Floors 21-30 bring Sun, Dusk and Bell floors (gated by the Prism Lance and the Echo Bell), Sunsteel, the Spire Seal and Climber\'s Resolve. Floors 31-50 open after the ending, with the mage\'s pages and the Summit on floor 50.'],
  ['Tester notes 1','Deeper Purse leaves the shop once you own the Dimensional Wallet. The on-screen bag strip shows only this loop\'s items; Time-Locked items are listed in the Bag menu (I).'],
  ['Final act 5','Iron Door takes the three keys. Clock Tower (Gear Hall, Lamp Stair, Weight Room, Bell Chamber). The Regent, three phases. Hale\'s arrival, the bell, epilogue. Hale has post-game lines.'],
  ['Final act 4','The Keeper\'s Dial on the Glass Flats: four-bell, one-loop light puzzle. The Hour Hand.'],
@@ -39,7 +40,7 @@ regions:[
   text:'Drains, a drowned hold where Grell the Drowned takes his toll, a corridor of green miasma, the Lotus Grotto of the Bloom Mother, and the Sleepers\' Gallery of the Hushed.'},
  {id:'spire',name:'The Sundered Spire',phase:'Phase 5 onward',
   how:'An abandoned mage tower in the Outskirts, west of the city wall. Needs a sword.',
-  text:'An endless climbing challenge. Clear every foe on a floor to open the stair. Elemental floors, sand bolts that steal time from floor 11, clockwork from floor 15. Every fifth floor is a sanctum with a moonwell, a coffer and a lesson (Far Wind, Rebounding Gale, Orbiting Knives, Chain Bolt arts). A gold-crowned foe on every fifth floor.'},
+  text:'A 50-floor climbing challenge. Clear every foe on a floor to open the stair. Elemental floors, sand bolts that steal time from floor 11, clockwork from floor 15. Floors 21-30 (Prism Lance needed past Sanctum IV, Echo Bell past Sanctum V) add Sun floors (mirages, dust devils), dark Dusk floors (hounds, Hollows, braziers to light with the Lance) and Bell floors (Bellwraiths, Cairn Wardens, a two-plate echo seal on the stair); clockwork guards from floor 28. Floors 31-50 open only after the ending. Every fifth floor is a sanctum with a moonwell and a coffer: Far Wind, Rebounding Gale, Orbiting Knives, Chain Bolt arts, Sunsteel, the Spire Seal and Climber\'s Resolve, then the mage\'s three pages, then the note on top. A gold-crowned foe on every fifth floor; five on floor 50.'},
  {id:'palace',name:'The Palace',phase:'Phase 5',
   how:'Watch Badge at the gate, the bread cart (with charisma), or an old drain under the Undercroft.',
   text:'A stealth area. Guards see in a cone; pillars and tables block sight. A glimpse makes them suspicious (?), staying seen raises the alarm (!). Caught: half your purse and hearts, thrown out at the gate. The kitchens, Maren\'s room and the Steward\'s strongroom are unguarded. The top gallery holds the Iron Door to the Clock Tower.'},
@@ -101,15 +102,15 @@ enemies:{
  sentry:{name:'Brass Sentry',where:'Sunken Clockworks',notes:'Stationary turret.'},
  colos:{name:'The Brass Colossus',boss:1,where:'The Heart Chamber, Sunken Clockworks',notes:'Raises a brass ward that only lightning breaks (it staggers). Drops the Colossus Heart.'},
  scorp:{name:'Burrowing Scorpion',where:'The Badlands',notes:'Waits under the sand and bursts out when you pass close.'},
- mirage:{name:'Mirage',where:'The Badlands',notes:'Splits into copies; only the real one casts a shadow.'},
- devil:{name:'Dust Devil',where:'The Badlands',notes:'Throws grit.'},
+ mirage:{name:'Mirage',where:'The Badlands; the Sundered Spire from floor 21',notes:'Splits into copies; only the real one casts a shadow.'},
+ devil:{name:'Dust Devil',where:'The Badlands; the Sundered Spire from floor 21',notes:'Throws grit.'},
  sentinel:{name:'Stone Sentinel',where:'The Badlands',notes:'Stirs only in shade.'},
- hound:{name:'Moor Hound',where:'The Gloamfell',notes:'Packs of three; wake one and the pack comes. Prefers to chase your echo.'},
- hollow:{name:'Hollow',where:'The Gloamfell, after dusk passes 30%',notes:'Immune to sword and bolt unless standing in light. The Lance always hurts. Burns and flees in beacon light.'},
- warden:{name:'Cairn Warden',where:'The Cairn Ring, Gloamfell',notes:'Turns its face to you: 12% damage from the front, 150% from behind. Slams after a wind-up.'},
- bwraith:{name:'Bellwraith',where:'Bellringers\' Rest, the Abbey, the Weight Room',notes:'Its toll stuns and hurts anyone alone within range; an echo nearby answers it.'},
+ hound:{name:'Moor Hound',where:'The Gloamfell; the Sundered Spire from floor 21',notes:'Packs of three; wake one and the pack comes. Prefers to chase your echo.'},
+ hollow:{name:'Hollow',where:'The Gloamfell, after dusk passes 30%; the Sundered Spire from floor 21',notes:'Immune to sword and bolt unless standing in light. The Lance always hurts. Burns and flees in beacon light.'},
+ warden:{name:'Cairn Warden',where:'The Cairn Ring, Gloamfell; the Sundered Spire from floor 26',notes:'Turns its face to you: 12% damage from the front, 150% from behind. Slams after a wind-up.'},
+ bwraith:{name:'Bellwraith',where:'Bellringers\' Rest, the Abbey, the Weight Room; the Sundered Spire from floor 26',notes:'Its toll stuns and hurts anyone alone within range; an echo nearby answers it.'},
  abbot:{name:'The Abbot of Dusk',boss:1,where:'The Abbey nave, after the Vesper Hymn',notes:'Dusk orbs, a stunning great toll (echo answers it), and a decoy split: only the real Abbot\'s bell glints and only he casts a shadow; Lance auto-aim ignores decoys. Calls two Bellwraiths at half health. Drops the Minute Hand.'},
- tguard:{name:'Clockwork Guard',where:'The Clock Tower',notes:'Brass guard with a telegraphed lunge. HP scales with your sword damage.'},
+ tguard:{name:'Clockwork Guard',where:'The Clock Tower; the Sundered Spire from floor 28',notes:'Brass guard with a telegraphed lunge. HP scales with your sword damage.'},
  regent:{name:'The Regent of Varenhall',boss:1,where:'The Bell Chamber, Clock Tower',notes:'Final boss. See Puzzles and solutions.'}
 },
 
@@ -131,6 +132,7 @@ know:{
  grange:'First Spire sanctum (floor 5).',bounce:'Second Spire sanctum (floor 10).',
  kn_n:'Third Spire sanctum (floor 15).',kn_s:'Third Spire sanctum.',kn_d:'Third Spire sanctum.',
  bl_c:'The Tinker\'s Coil.',bl_d:'The Tinker\'s Coil.',bl_r:'The Tinker\'s Coil.',bl_a:'Fourth Spire sanctum (floor 20).',bl_s:'Fourth Spire sanctum.',
+ sunst:'Fifth Spire sanctum (floor 25).',resolve:'Sixth Spire sanctum (floor 30), with the Spire Seal.',
  pl_c:'Taking the shard at the Sunstone Altar.',pl_d:'Sunstone Altar.',pl_r:'Sunstone Altar.',pl_s:'The Keeper\'s Chest, Keeper\'s Vault.',pl_g:'The Keeper\'s Chest.',
  ec_l:'Taking the Echo Bell.',ec_d:'Taking the Echo Bell.',ec_n:'Taking the Echo Bell.'
 },
@@ -152,6 +154,9 @@ puzzles:[
  {name:'The Abbey door',where:'Gloamfell',hint:'Barred, and very quiet.',sol:'Light all 8 beacons with the Prism Lance in one loop. The abbey stays open afterwards.'},
  {name:'The Vesper Hymn',where:'Abbey of Many Bells',hint:'Two hymnal pages disagree; the graveyard settles it; the lectern says count from the highest voice.',sol:'Bells are numbered by pitch, ONE = smallest. Left to right they hang 3, 5, 1, 4, 2. Correct order (Corwin\'s page, Year 279, written while Ansel lived): ONE, THREE, TWO+FIVE, FOUR, ONE+THREE. Wystan\'s page (Year 301, after Ansel died in 280) is wrong. Chords must ring within about 0.35 s: record your echo ringing one bell, ring the other yourself. A gap of over 4.5 s or a wrong chord resets.'},
  {name:'The Keeper\'s Dial',where:'Glass Flats, Badlands',hint:'The shadow is the past; at the last bell the road runs out.',sol:'In ONE loop, at each Bell light the stone the needle\'s shadow will reach next: Bell I Hare, Bell II Lion, Bell III Crown, Bell IV Key (one past the shadow\'s road). The shadowed stone or a wrong stone resets. Reward: the Hour Hand and about 200K.'},
+ {name:'The Spire\'s upper stairs',where:'Sundered Spire, sanctums IV to VI',hint:'Each closed stair names what it wants.',sol:'Past Sanctum IV: carry the Prism Lance. Past Sanctum V: carry the Echo Bell. Past Sanctum VI: finish the game (the great clock must run again). Sanctum X has no stair; floor 50 is the top.'},
+ {name:'Bell floor seals',where:'Sundered Spire, floors 26 and up',hint:'Two weights, one rope.',sol:'After clearing a Bell floor, two brass plates by the stair hold a seal. Record your echo walking onto one plate and standing there, walk to the other plate yourself, and let the echo replay: both plates held for about half a second opens the stair.'},
+ {name:'The Summit',where:'Sundered Spire, floor 50',hint:'Everything at once.',sol:'Dark, burning floor with 4 braziers, every hazard, 8 foes that take about 10 sword blows each and 5 crowned foes that take about 70 (scaled to your sword), each crowned hit costing about 20% of your hearts. Start from Sanctum IX early in a long loop, light the braziers with the Lance first (Hollows), hit the Cairn Warden from behind, keep your echo near Bellwraiths. The Sanctum X coffer holds a million tokens and A Folded Note.'},
  {name:'The Iron Door',where:'Palace top gallery',hint:'Three sockets: round, short, long.',sol:'Carry the Colossus Heart, Hour Hand and Minute Hand and choose Set the keys. Opens permanently.'},
  {name:'The Clock Tower floors',where:'Clock Tower',hint:'Steel, sunlight, echo.',sol:'Gear Hall: destroy the 5 guards. Lamp Stair: light 3 lamps with the Lance (one bottom left, one top right, one in the middle above the long wall). Weight Room: stand on one plate while your echo stands on the other for about half a second (record yourself standing on plate A for a moment, run to plate B, stop recording).'},
  {name:'The Regent',where:'Bell Chamber',hint:'Watch what he shrugs off.',sol:'Phase 1: shielded; destroy two waves of clockwork guards. Phase 2: only echo damage counts (each echo hit takes about 5%); he rewinds you 3 s every 8 s. Phase 3 (from 55%): every 6 s the room switches. Sunstorm: dodge marked shafts, anything hurts him. Duskfall: only light (Lance, or echo Lance) hurts him; each Lance hit takes at least 3%. At zero he kneels; Hale arrives; pull the Heart\'s twin from the hammer.'}
