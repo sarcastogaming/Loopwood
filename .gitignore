@@ -1,2 +1,5 @@
 # Built release files
 release/*.zip
+
+# QA sweep output
+qa/last-sweep.json

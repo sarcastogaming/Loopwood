@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Loopwood QA sweep</title></head>
+<body><pre id="out">running…</pre>
+<script>
+// Drives the real game through many scenarios and records every error. Run with: node qa/run.mjs
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ const fr=document.createElement('iframe');fr.style.cssText='width:960px;height:740px';fr.src='../index.html';document.body.appendChild(fr);
+ await new Promise(r=>fr.onload=r);for(let k=0;k<100&&!fr.contentWindow.__LW;k++)await wait(100);
+ const W=fr.contentWindow,ev=W.__LW,R={errors:[],warnings:[],stats:{}};
+ const err=(where,e)=>R.errors.push(where+': '+(e&&e.message||e)+(e&&e.stack?' @ '+String(e.stack).split('\n')[1]?.trim():''));
+ const warn=(where,m)=>R.warnings.push(where+': '+m);
+ const bad=s=>/undefined|NaN|\[object|null\b/.test(s);
+ const flush=where=>{const a=W.__LWERR.splice(0);for(const m of a)R.errors.push(where+' (game log): '+m.slice(0,300))};
+ // run the game by hand: n frames of update+render
+ const run=(where,n,pin)=>{for(let i=0;i<n;i++){try{if(pin)ev('hp=maxHp();inv=Math.max(inv,.2)');ev('update(1/60)');ev('render(performance.now()/1000)')}catch(e){err(where+' frame '+i,e);break}}flush(where)};
+ ev("tab='qa'"); // stop the game's own loop; we step it
+ // ---------- 1. fresh start ----------
+ try{ev("startLoop();$('title').hidden=true")}catch(e){err('fresh startLoop',e)}
+ run('fresh loop, idle',300);
+ R.stats.freshLoopLen=ev('loopLen');R.stats.freshCoins=ev('coins.length');R.stats.freshEnemies=ev('enemies.length');
+ try{ev('loopT=loopLen+1');run('fresh loop end',10);R.stats.afterEnd=ev('state')}catch(e){err('fresh end',e)}
+ try{ev('renderShop()');const h=W.document.getElementById('cards').innerHTML;if(bad(h.replace(/<[^>]+>/g,'')))warn('fresh shop','suspicious text in shop cards')}catch(e){err('fresh shop',e)}
+ // ---------- save stages ----------
+ const STAGES={
+  fresh:"",
+  early:"Object.assign(S,{loops:8,village:true,smith:true,gift:true,boss:true,bounty:true});items.push('sword')",
+  mid:"Object.assign(S,{loops:40,village:true,smith:true,gift:true,boss:true,bounty:true,p4:true,p5:true,city:true,pw:true,hut:true});S.know=['cha'];S.lv.cha=5;S.tl.push('pendant','veil');items.push('sword')",
+  late:"Object.assign(S,{loops:120,village:true,smith:true,gift:true,boss:true,bounty:true,p4:true,p5:true,city:true,pw:true,hut:true,sunGate:true,obs:true,northGate:true,abbey:true,abbot:true,dial:true,ironDoor:true});S.know=['cha','mast','lung'];S.lv.cha=10;S.tl.push('pendant','veil','coil','knives','cheart','dwallet','prism','klens','visor','ebell','mhand','hhand');items.push('sword')",
+  won:"Object.assign(S,{loops:200,village:true,smith:true,gift:true,boss:true,bounty:true,p4:true,p5:true,city:true,pw:true,hut:true,sunGate:true,obs:true,northGate:true,abbey:true,abbot:true,dial:true,ironDoor:true,won:true});S.know=KNOW.slice();for(const k in UP)S.lv[k]=UP[k].max;S.tl.push('pendant','veil','coil','knives','cheart','dwallet','prism','klens','visor','ebell','mhand','hhand','twinheart','tseal');items.push('sword')"};
+ const setStage=k=>{ev("S=normalize(JSON.parse(JSON.stringify(DEF)));items=[];startLoop();$('title').hidden=true");ev(STAGES[k]);const bogus=ev("(()=>{const b=S.tl.concat(items).filter(k=>!ITEMS[k]);S.tl=S.tl.filter(k=>ITEMS[k]);items=items.filter(k=>ITEMS[k]||k==='sword');return b})()");if(bogus.length&&!R.stats.bogus)R.stats.bogus=bogus.join(' ');ev("hp=maxHp()")};
+ // ---------- 2. every character's dialogue at every stage ----------
+ const ids=ev('NPCS.map(n=>n.id)');R.stats.npcs=ids.length;
+ for(const st in STAGES){try{setStage(st)}catch(e){err('stage '+st,e);continue}
+  for(let i=0;i<ids.length;i++){let out;try{out=ev(`(()=>{const n=NPCS[${i}];return typeof n.lines==='function'?n.lines():n.lines})()`)}catch(e){err(`dialogue ${ids[i]} @${st}`,e);continue}
+   const lines=Array.isArray(out)?out:out&&Array.isArray(out.l)?out.l:null;if(!lines){if(out!=null)warn(`dialogue ${ids[i]} @${st}`,'unexpected shape '+typeof out);continue}
+   for(const l of lines){if(typeof l!=='string')warn(`dialogue ${ids[i]} @${st}`,'non-string line');else if(bad(l))warn(`dialogue ${ids[i]} @${st}`,'suspicious: '+l.slice(0,120))}
+   if(out&&out.ch)for(const c of out.ch)if(!c.t||bad(String(c.t)))warn(`choice ${ids[i]} @${st}`,'bad choice label: '+c.t)}
+  flush('dialogue @'+st)}
+ // ---------- 3. journal, bag, shop at every stage ----------
+ const qs=ev('QUESTS.map(q=>[q.id,Object.keys(q.txt||{}).map(Number)])');
+ for(const st in STAGES){setStage(st);
+  try{ev('renderShop()');const h=W.document.getElementById('shop').innerText;if(bad(h))warn('shop @'+st,'suspicious text: '+(h.match(/.{0,40}(undefined|NaN|\[object|null).{0,40}/)||[''])[0])}catch(e){err('shop @'+st,e)}
+  try{ev("state='play';dlg=null;openBag()");const h=W.document.getElementById('bag').innerText;if(bad(h))warn('bag @'+st,'suspicious text: '+(h.match(/.{0,40}(undefined|NaN|\[object|null).{0,40}/)||[''])[0]);ev('closeBag()')}catch(e){err('bag @'+st,e)}
+  for(const[id,stg]of qs)for(const n of stg){try{const h=ev(`(()=>{Q()['${id}']=${n};return journal()})()`);if(bad(h.replace(/<[^>]+>/g,'')))warn(`journal ${id}:${n} @${st}`,'suspicious text')}catch(e){err(`journal ${id}:${n} @${st}`,e)}}
+  flush('menus @'+st)}
+ // ---------- 3b. economy: what the world holds per loop at each stage ----------
+ R.stats.econ={};for(const st of ['early','mid','late','won']){setStage(st);R.stats.econ[st]=ev("(()=>{const raw=coins.filter(c=>!c.temp).reduce((a,c)=>a+c.v,0),worth=Math.round(raw*vmult()),cap=Math.floor(stat('wallet')*stat('value'));return{coins:coins.length,raw,worth,cap,loopS:Math.round(loopLen),bank:S.bank}})()")}
+ // ---------- 4. upgrades: every level's value, label and price ----------
+ setStage('won');
+ const up=ev('Object.keys(UP)');for(const id of up){const res=ev(`(()=>{const u=UP['${id}'],o=[];const mx=Math.max(u.max,u.max0||0);for(let l=0;l<=mx;l++){let v,f,c;try{v=u.val(l);f=u.fmt?u.fmt(v,l):String(v);c=cost('${id}',l)}catch(e){o.push('L'+l+' throws '+e.message);break}if(!Number.isFinite(v))o.push('L'+l+' value '+v);if(/NaN|undefined|Infinity/.test(f))o.push('L'+l+' label '+f);if(!Number.isFinite(c)||c<0)o.push('L'+l+' cost '+c)}return o})()`);for(const m of res)warn('upgrade '+id,m)}
+ R.stats.costToMax=ev(`(()=>{const o={};for(const id in UP){let t=0;for(let l=0;l<UP[id].max;l++)t+=cost(id,l);o[id]=t}return o})()`);
+ // ---------- 5. touring the world with everything maxed ----------
+ const tour=ev(`NPCS.filter(n=>!n.bd&&!n.gl&&!n.ctw&&!n.cw).map(n=>[n.id,n.tx,n.ty])`);
+ for(const[id,x,y]of tour){try{ev(`p.x=${x}*T+8;p.y=(${y}+1.5)*T;kb={x:0,y:0}`);run('overworld near '+id,40,true)}catch(e){err('teleport '+id,e)}}
+ for(const[zone,enter,leave,flag]of[['Clockworks','cwEnter()','cwLeave()','cw'],['Badlands','bdEnter()','bdLeave()','bd'],['Gloamfell','glEnter()','glLeave()','gl'],['Saltmarsh','marshEnter()','marshLeave()',null],['Palace',"palEnter('hall')","palLeave('gate',false)",null]]){
+  setStage('won');try{ev(enter);run(zone+' entry',90,true);if(flag){const pts=ev(`NPCS.filter(n=>n.${flag}&&!n.ctw).map(n=>[n.id,n.tx,n.ty])`);for(const[id,x,y]of pts){ev(`p.x=${x}*T+8;p.y=(${y}+1.5)*T`);run(zone+' near '+id,30,true)}}ev(leave);run(zone+' after leaving',30,true)}catch(e){err(zone,e)}}
+ setStage('won');try{ev('glEnter();ctwEnter()');run('Clock Tower entry',90,true);for(const y of [88,78,70,62]){ev(`p.x=21*T+8;p.y=${y}*T`);run('Clock Tower y'+y,60,true)}ev('ctwLeave()');run('after Clock Tower',30,true)}catch(e){err('Clock Tower',e)}
+ // ---------- 6. the Spire, every floor and sanctum ----------
+ setStage('won');try{ev('twEnter(0)')}catch(e){err('twEnter',e)}
+ const times=[];for(let f=1;f<=50;f++){try{const t0=performance.now();ev(`tw.f=${f};tw.safe=0;twBuild()`);times.push(performance.now()-t0);const n=ev('enemies.filter(e=>e.tw&&!e.dead).length');if(!n)warn('Spire floor '+f,'no foes spawned');run('Spire floor '+f+' ('+ev('tw.el')+')',120,true);
+   ev('for(const e of enemies)if(e.tw)e.dead=true');run('Spire floor '+f+' cleared',5,true)}catch(e){err('Spire floor '+f,e)}}
+ for(let k=1;k<=10;k++){try{ev(`tw.safe=${k};tw.f=${5*k};twBuild();twClaim()`);ev('dlg=null');run('Sanctum '+k,20,true)}catch(e){err('Sanctum '+k,e)}}
+ R.stats.spireBuildMsMax=Math.round(Math.max(...times));try{ev('twLeave(true)')}catch(e){err('twLeave',e)}
+ // ---------- 7. save code round trip ----------
+ try{const code=ev('exportCode()');const back=ev(`JSON.stringify(parseCode(${JSON.stringify(code)}))`);const a=JSON.parse(ev('JSON.stringify(S)')),b=JSON.parse(back);
+  for(const k of['bank','loops','won','tl','know','lv','tw'])if(JSON.stringify(a[k])!==JSON.stringify(b[k]))warn('save round trip','field '+k+' changed');R.stats.saveCodeLen=code.length}catch(e){err('save round trip',e)}
+ // ---------- 8. number formats ----------
+ for(let m=0;m<4;m++){try{const o=ev(`(()=>{const old=numFmt;numFmt=${m};const r=[0,7,1234,999999,1e6,123456789,1e12,1e15,1e18,1e21,1e30].map(nf);numFmt=old;return r})()`);if(o.some(s=>bad(String(s))))warn('number format '+m,o.join(' '));R.stats['fmt'+m]=o.join(' | ')}catch(e){err('number format '+m,e)}}
+ // ---------- 9. items and icons ----------
+ const miss=ev('Object.keys(ITEMS).filter(k=>!ICON[k])');for(const k of miss)warn('item '+k,'has no icon');
+ R.errors=[...new Set(R.errors)];R.warnings=[...new Set(R.warnings)];
+ document.getElementById('out').textContent=JSON.stringify(R);document.body.setAttribute('data-done','1');
+})().catch(e=>{document.getElementById('out').textContent=JSON.stringify({fatal:String(e&&e.stack||e)});document.body.setAttribute('data-done','1')});
+</script></body></html>

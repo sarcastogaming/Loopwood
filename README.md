@@ -51,3 +51,9 @@ The guide is generated from `index.html`. To rebuild it after changing the game,
 ## License
 
 MIT. See [LICENSE](LICENSE). You may use, change and share this game, as long as you keep the copyright notice.
+
+## QA sweep
+
+Before each release, run `node qa/run.mjs` (needs Node.js and Chrome or Edge). It plays the game in a hidden browser at five stages of progress. It covers every character's dialogue, every quest step, the shop and bag, every region, all 50 Spire floors and 10 sanctums, every upgrade level, save codes and number formats. It prints any errors and warnings. A clean run ends with `Errors: 0`. The one known warning, `save round trip: field tl changed`, comes from the sweep's own test saves and is harmless. Add `--serve` to watch it in a browser instead.
+
+Release routine: change the game, run the QA sweep, rebuild the wiki, rebuild `release/loopwood-itch.zip`, then commit and push.

@@ -6,6 +6,7 @@ window.WIKI_NOTES={
 updated:'Final act complete (Iron Door, Clock Tower, Regent, ending)',
 
 changelog:[
+ ['QA pass 1','Sunsteel and Climber\'s Resolve now cost about 8M and 16M to max (were 45M and 91M). "Armour" is now "armor" everywhere. The loop-end screen asks you to back up your save after the ending and every 25 loops since your last export.'],
  ['Spire 21-50','Floors 21-30 bring Sun, Dusk and Bell floors (gated by the Prism Lance and the Echo Bell), Sunsteel, the Spire Seal and Climber\'s Resolve. Floors 31-50 open after the ending, with the mage\'s pages and the Summit on floor 50.'],
  ['Tester notes 1','Deeper Purse leaves the shop once you own the Dimensional Wallet. The on-screen bag strip shows only this loop\'s items; Time-Locked items are listed in the Bag menu (I).'],
  ['Final act 5','Iron Door takes the three keys. Clock Tower (Gear Hall, Lamp Stair, Weight Room, Bell Chamber). The Regent, three phases. Hale\'s arrival, the bell, epilogue. Hale has post-game lines.'],
