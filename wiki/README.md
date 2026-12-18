@@ -14,9 +14,9 @@ The wiki is a private Claude artifact, kept separate from the game so spoilers s
    ```
    node I:\Loopwood\wiki\build.mjs
    ```
-   This writes `wiki/out/index.html` and `wiki/out/text.json`. It also prints a **coverage report** listing anything new in the game that `notes.js` doesn't describe yet: new enemy types, zones, NPCs with no region, and hidden knowledge with no teacher.
+   This writes `wiki/out/index.html`, one self-contained page with all the game's text inside it. It also prints a **coverage report** listing anything new in the game that `notes.js` doesn't describe yet: new enemy types, zones, NPCs with no region, and hidden knowledge with no teacher.
 3. Fill in whatever the report flags in `notes.js` (and add a `changelog` line), then build again.
-4. Update the artifact: copy both `out/` files to the session scratchpad, then `publish_files` with the slug above and the current version as `base_version`. Claude does this step.
+4. Update the artifact: copy `out/index.html` to the session scratchpad, then `publish_files` with the slug above and the current version as `base_version`. Claude does this step.
 
 Tables (stats, prices, item and quest text, dialogue, tutorial) always come straight from the game, so they never drift. Only the prose in `notes.js` needs a human.
 

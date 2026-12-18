@@ -75,12 +75,16 @@ const counts=[['Regions',N.regions.length],['Enemy types',enemies.length],['Upgr
 
 const route=N.regions.map(r=>`<a href="#r-${r.id}" class="step"><b>${esc(r.name)}</b><span>${esc(r.phase)}</span></a>`).join('');
 
+function spireDetail(){const S_=N.spire,foes=ks=>ks.split(',').map(k=>N.enemies[k]?`<a href="#e-${k}">${esc(N.enemies[k].name)}</a>`:`<span class="warn">${k}?</span>`).join(', ');
+ return `<details open><summary>Floor by floor</summary><p>${esc(S_.lead)}</p>${table(['Floors','Floor types','Depth foes','Foes per floor','New hazards'],S_.bands.map(r=>row([`<b>${esc(r[0])}</b>`,esc(r[1]),foes(r[2]),esc(r[3]),esc(r[4])])))}
+ <p>${esc(S_.mix)}</p>${table(['Floor type','Its foes','Its hazards'],S_.types.map(r=>row([`<b>${esc(r[0])}</b>`,foes(r[1]),esc(r[2])])))}</details>
+ <details open><summary>Sanctums: rewards and closed stairs</summary>${table(['Sanctum','After floor','Coffer (first visit)','Stair above needs'],S_.sanctums.map(r=>row([`<b>${r[0]}</b>`,r[1],esc(r[2]),esc(r[3]||'nothing')])))}<p>Every sanctum also has a moonwell that fully restores you.</p></details>`}
 const atlas=N.regions.map(r=>{const zs=zonesFor(r),people=npcs.filter(n=>n.reg===r.id&&n.person),things=npcs.filter(n=>n.reg===r.id&&!n.person),foes=enemies.filter(e=>(e.sp&&e.sp[r.id])||(e.where&&r.name&&e.where.includes(r.name.replace(/^The /,''))));
  return `<article id="r-${r.id}" class="card" data-s><h3>${esc(r.name)} <small>${esc(r.phase)}</small></h3><p>${esc(r.text)}</p><p class="how"><b>Getting there:</b> ${esc(r.how)}</p>
  ${zs.length?`<p><b>Areas:</b> ${zs.map(z=>`${esc(z[0])}${z[1]?` <i>(${esc(z[1])})</i>`:''}`).join(' · ')}</p>`:''}
  ${people.length?`<p><b>People:</b> ${people.map(n=>`<a href="#n-${esc(n.id)}">${esc(n.name)}</a>`).join(', ')}</p>`:''}
  ${foes.length?`<p><b>Foes:</b> ${foes.map(e=>`<a href="#e-${e.k}">${esc(e.name)}</a>`).join(', ')}</p>`:''}
- ${things.length?`<details><summary>${things.length} objects, signs and doors</summary><p>${things.map(n=>`<a href="#n-${esc(n.id)}">${esc(n.name)}</a>`).join(', ')}</p></details>`:''}</article>`}).join('');
+ ${things.length?`<details><summary>${things.length} objects, signs and doors</summary><p>${things.map(n=>`<a href="#n-${esc(n.id)}">${esc(n.name)}</a>`).join(', ')}</p></details>`:''}${r.id==='spire'&&N.spire?spireDetail():''}</article>`}).join('');
 
 const ord=Object.keys(N.enemies),byOrd=(a,b)=>(ord.indexOf(a.k)+1||999)-(ord.indexOf(b.k)+1||999);const bossRows=enemies.filter(e=>e.boss).sort(byOrd),foeRows=enemies.filter(e=>!e.boss).sort(byOrd);
 const erow=e=>row([`<b id="e-${e.k}">${esc(e.name)}</b><br><code>${e.k}</code>`,fmt(e.hp),fmt(e.dmg),fmt(e.armor||0),fmt(e.spd),fmt(e.drop),esc(e.where)+(e.sp?'<br><small>'+Object.entries(e.sp).map(([r,c])=>`${esc(regName(r))} ×${c}`).join(', ')+'</small>':''),esc(e.notes)]);
@@ -148,7 +152,7 @@ function draw(){if(!TX)return;const f=(q.value||'').toLowerCase();let h='';
  list.innerHTML=h||'<p>No text matches.</p>';const c=document.getElementById('clr');if(c)c.onclick=()=>{only=null;draw()}}
 tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;only=null;for(const x of tabs.children)x.setAttribute('aria-pressed',x===b);draw()};
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-npc]');if(!a)return;only=a.dataset.npc;cur='npcs';for(const x of tabs.children)x.setAttribute('aria-pressed',x.dataset.k==='npcs');draw()});
-fetch('text.json').then(r=>r.json()).then(j=>{TX=j;draw()}).catch(()=>{list.innerHTML='<p>The text file did not load.</p>'});
+TX=JSON.parse(document.getElementById('textdata').textContent);draw();
 q.addEventListener('input',()=>{const f=q.value.toLowerCase();for(const el of document.querySelectorAll('section [data-s]'))if(!el.closest('#tlist'))el.hidden=!!f&&!el.textContent.toLowerCase().includes(f);draw()});}`;
 
 const body=`<header><div class="wrap"><h1>Loopwood</h1><p class="sub">Tester wiki: every place, foe, upgrade, quest and line of text</p><p class="stamp">Built ${stamp} from the game file · ${esc(N.updated)} · spoilers are folded away</p>
