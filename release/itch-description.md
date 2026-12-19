@@ -20,15 +20,15 @@ Most things you find vanish when the morning resets. A few are **Time-Locked**, 
 
 ### Controls
 
-- **Walk:** arrow keys or WASD (on touch screens, hold where you want to go)
-- **Talk, read, use:** E or Enter
-- **Strike:** Space, J or K
-- **Dash:** Shift or L
-- **Satchel and journal:** I, Tab or Q
-- **End the loop early and bank your purse:** hold R
+- **Walk:** WASD or arrow keys (on touch screens, hold where you want to go)
+- **Talk, read, use:** E or Numpad Enter
+- **Strike:** Space or Numpad 5
+- **Dash:** Numpad 0
+- **Satchel and journal:** Tab
+- **End the loop early and bank your purse:** hold P for 2.5 seconds
 - **Upgrade screen:** 1 to 6 to buy, Enter to start the next loop
 
-Spells add their own keys as you learn them. The **Tutorial** tab above the game explains each one as it unlocks.
+Spells use Numpad 1, 2 and 3 as you learn them. **Gamepads are supported**, and every key and button can be changed under Settings, Controls. The **Tutorial** tab above the game explains each one as it unlocks.
 
 ### Tips
 
@@ -40,4 +40,4 @@ Spells add their own keys as you learn them. The **Tutorial** tab above the game
 
 Game design and direction by **Sarcasto Gaming**. Code, writing and pixel art were made with the help of Claude (Anthropic). Fonts are Jacquard 12 and Alegreya Sans, both under the SIL Open Font License.
 
-Free to play. The source is open under the MIT license. *(GitHub link coming soon.)*
+Free to play. The source is open under the MIT license, [on GitHub](https://github.com/sarcastogaming/Loopwood).

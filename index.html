@@ -436,7 +436,9 @@ const MZ={x0:140,y0:4,cw:15,ch:12},RUBY=[[98,6],[152,43],[158,48],[163,44],[169,
  for(let h=0;h<q.length;h++){const k=q[h],x=k%MW,y=k/MW|0;for(const[a,c]of D4){const nx=x+a,ny=y+c;if(nx<MZ.x0||ny<MZ.y0||nx>X1||ny>Y1)continue;const nk=ny*MW+nx;if(dist[nk]>=0||map[nk]===BASALT)continue;dist[nk]=dist[k]+1;q.push(nk)}}
  const ends=[];for(let j=0;j<MZ.ch;j++)for(let i=0;i<MZ.cw;i++){const x=ccx(i),y=ccy(j);let n=0;for(const[a,c]of D4)if(map[(y+c)*MW+x+a]!==BASALT)n++;if(n===1)ends.push([x,y,dist[y*MW+x]])}
  ends.sort((a,b)=>b[2]-a[2]);MGOAL=ends[0];for(const e of ends.slice(1,6))RUBY.push([e[0],e[1]]);
- for(let k=1;k<=8;k++){const t=q[(q.length*k/10)|0];GOLD2.push([t%MW,t/MW|0])}}
+ for(let k=1;k<=8;k++){const t=q[(q.length*k/10)|0];GOLD2.push([t%MW,t/MW|0])}
+ // one wall opened after everything is placed: the way to the stone is 217 steps instead of 241, and nothing else moves
+ op(157,20)}
 // fire gauntlet: a wave of flame sweeps east; ride the gap
 for(let y=40;y<=51;y++)for(let x=144;x<=172;x++){rsv(x,y);const edge=x===144||x===172||y===40||y===51;if(edge&&!(x===144&&y>=44&&y<=46)){set(x,y,BASALT);hard[y*MW+x]=1}else if(x>=146&&x<=166){set(x,y,EMBER);emberPh[y*MW+x]=100-(x-146)*.33}else set(x,y,G)}
 for(const[x,y]of[[150,45],[155,42],[155,49],[160,46]]){set(x,y,BASALT);hard[y*MW+x]=1}
@@ -2813,6 +2815,13 @@ const inArb=(x,y)=>x>(THR.x0+1)*T&&x<THR.x1*T&&y>(THR.y0+1)*T&&y<THR.y1*T+8;
 const blizzard=()=>blizOn&&blizB&&!blizB.dead&&blizB.st!=='calm'&&blizB.st!=='idle';
 function eBlocked(e,x,y){if(glz&&!ctwz&&e.type!=='abbot'&&inAbbeyT(Math.floor(x/T),Math.floor((y-2)/T)))return true;if(cw){const tt=at(Math.floor(x/T),Math.floor((y-2)/T));if(tt===CPIT||tt===CFURN||tt===CTRAP)return true}if(e.type==='bliz')return x<(THR.x0+2)*T||x>(THR.x1-1)*T||y<(THR.y0+2)*T+20||y>(THR.y1-1)*T;if(e.type==='wraith')return x<(WRA.x0+1)*T+8||x>WRA.x1*T-8||y<(WRA.y0+1)*T+20||y>WRA.y1*T;if(e.type==='sum')return x<180*T||x>193*T||y<21*T||y>37*T;const r=e.r,top=e.type==='boss'?10:5;if(e.type==='champ'&&(x<127*T||x>136*T||y<23*T+8||y>34*T))return true;if(e.type==='boss'&&(x<AR.x0*T+r||x>(AR.x1+1)*T-r||y<AR.y0*T+top+2||y>(AR.y1+1)*T))return true;
  const x0=Math.floor((x-r)/T),x1=Math.floor((x+r-.1)/T),y0=Math.floor((y-top)/T),y1=Math.floor((y-.1)/T);for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(solidAt(tx,ty)||inVillage(tx,ty))return true;return false}
+/* Burning ground, lingering flames and frost also wear down foes that are not of that element: HZ_E of a foe's full health a second, armor or not
+   (a third of that for crowned foes and chiefs). Only foes already hunting you are hurt, so it rewards leading them in. Bosses and spirits do not care */
+const HZ_E=.125,HZ_FIRE=new Set(['knight','cult','devil']),HZ_ICE=new Set(['rime','icek','fwolf','golem']),HZ_NEVER=new Set(['boss','champ','sum','wraith','bliz','colos','ratk','grell','bloom','abbot','regent','hollow','warden','bwraith','thief']);
+function envHurt(e,dt){if(e.st==='idle'||e.st==='home'||e.fake||HZ_NEVER.has(e.type)||!(e.hp>0))return;
+ const i=Math.floor((e.y-2)/T)*MW+Math.floor(e.x/T),t=map[i],fire=!HZ_FIRE.has(e.type)&&((t===EMBER&&emberOn(i))||fires.some(f=>Math.hypot(f.x-e.x,f.y-e.y)<8)),ice=!fire&&t===FROST&&!e.ice&&!HZ_ICE.has(e.type);
+ if(!fire&&!ice)return;const c=fire?['#ff8a2a','#ffd84a']:['#bfe6ff','#ffffff'];if(Math.random()<dt*12)parts.push({x:e.x+(Math.random()-.5)*10,y:e.y-2-Math.random()*10,vx:0,vy:-16,t:0,l:.35,c:c[Math.random()*2|0]});
+ e.hzT=(e.hzT||0)+dt;if(e.hzT<.4)return;e.hzT-=.4;const d=e.max*HZ_E*.4*(e.elite||e.chief?1/3:1);e.hp-=d;e.flash=.08;float(e.x,e.y-16,nf(d),fire?'#ffb06a':'#9ad8ff');if(e.hp<=0)kill(e)}
 function eMove(e,dx,dy){let ok=true;if(dx){e.x+=dx;if(eBlocked(e,e.x,e.y)){e.x-=dx;ok=false}}if(dy){e.y+=dy;if(eBlocked(e,e.x,e.y)){e.y-=dy;ok=false}}return ok}
 function wander(e,dt){const hx=e.hx-e.x,hy=e.hy-e.y,hd=Math.hypot(hx,hy);
  if(e.st==='home'){if(hd<5)e.st='idle';else{eMove(e,hx/hd*e.spd*.8*dt,hy/hd*e.spd*.8*dt);e.f=hx>0?1:-1;e.anim+=dt*8}return}
@@ -3262,7 +3271,7 @@ function update(dt){
  if(chill>0)chill-=dt;if((ft===FROST||chill>0)&&Math.random()<.3)parts.push({x:p.x+(Math.random()-.5)*10,y:p.y-4-Math.random()*12,vx:0,vy:-8,t:0,l:.5,c:'#d8f0ff'});
  for(const f of fires){f.t-=dt;if(dash.t<=0&&Math.hypot(f.x-p.x,f.y-p.y)<8)burn(dt*(tw&&twHz?twHz.dm*.8:1))}fires=fires.filter(f=>f.t>0);
  for(const be of bees)if(!be.dead&&Math.hypot(be.x-p.x,be.y-(p.y-7))<7)hurt(1,be.x,be.y);
- for(const e of enemies){if(e.dead||e.sunk)continue;if(e.type!=='boss'&&Math.abs(e.x-p.x)>W*1.2&&Math.abs(e.y-p.y)>H*1.2&&e.st==='idle')continue;if(e.tw){e.hx=e.x;e.hy=e.y;const n0=proj.length,s0=shocks.length;updEnemy(e,dt);for(let k=n0;k<proj.length;k++)proj[k].d=(proj[k].d||1)*e.pm*(e.pr||1);for(let k=s0;k<shocks.length;k++)shocks[k].d=(shocks[k].d||1)*e.pm}else updEnemy(e,dt);if(state!=='play')return}
+ for(const e of enemies){if(e.dead||e.sunk)continue;if(e.type!=='boss'&&Math.abs(e.x-p.x)>W*1.2&&Math.abs(e.y-p.y)>H*1.2&&e.st==='idle')continue;envHurt(e,dt);if(e.dead)continue;if(e.tw){e.hx=e.x;e.hy=e.y;const n0=proj.length,s0=shocks.length;updEnemy(e,dt);for(let k=n0;k<proj.length;k++)proj[k].d=(proj[k].d||1)*e.pm*(e.pr||1);for(let k=s0;k<shocks.length;k++)shocks[k].d=(shocks[k].d||1)*e.pm}else updEnemy(e,dt);if(state!=='play')return}
  for(const q of proj){if(q.dead)continue;q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(q.sand&&dash.t<=0&&q.l>0&&Math.hypot(q.x-p.x,q.y-(p.y-6))<7){q.dead=true;stealTime(q.sand,q.x,q.y);continue}if(q.fire&&Math.random()<.3)parts.push({x:q.x,y:q.y,vx:0,vy:-12,t:0,l:.3,c:Math.random()<.5?'#ff8a2a':'#ffd84a'});if(q.l<=0||solidAt(Math.floor(q.x/T),Math.floor((q.y+4)/T))){q.dead=true;if(q.fire&&fires.length<40)fires.push({x:q.x,y:q.y+6,t:2.5})}else if(Math.hypot(q.x-p.x,q.y-(p.y-6))<(q.fire?7:6)){q.dead=true;if(hurt(q.d||1,q.x-q.vx,q.y-q.vy,q.ice?2:q.tox?3:q.fire)&&q.psn)poisonP(q.psn[0],q.psn[1]);if(q.hook){const g=q.hook,dd=Math.hypot(g.x-p.x,g.y-p.y)||1;kb={x:(g.x-p.x)/dd*280,y:(g.y-p.y)/dd*280};float(p.x,p.y-26,'Hooked!','#8ad8ff')};if(q.fire&&fires.length<40)fires.push({x:q.x,y:q.y+6,t:1.5})}}proj=proj.filter(q=>!q.dead);
  for(const s of shocks){s.r+=135*dt;if(!s.hit&&s.r>0&&Math.abs(Math.hypot(p.x-s.x,(p.y-p.y*0)-s.y)-s.r)<7){s.hit=true;hurt(s.d||1,s.x,s.y,s.ice?2:s.tox?3:0)}}shocks=shocks.filter(s=>s.r<130);
  if(state!=='play')return;

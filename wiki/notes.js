@@ -6,6 +6,7 @@ window.WIKI_NOTES={
 updated:'Final act complete (Iron Door, Clock Tower, Regent, ending)',
 
 changelog:[
+ ['Beta feedback: the basalt maze, and hazards that hurt foes','Ember Reach\'s basalt maze has one wall opened, so the way to the summoning stone is 10% shorter (217 steps instead of 241); everything else in it is where it was. Burning ground, lingering flames and frost now hurt foes too, if they are not of that element: 12.5% of their full health a second while they stand in it, ignoring armor. So an Arbalist can be led into a fire pit, but Ember Knights and Cultists do not burn, and frost creatures do not freeze. It only works on foes that are already hunting you. Crowned foes and chiefs take a third of it; bosses, Hollows, Cairn Wardens and Bellwraiths none. It works in the Spire as well.'],
  ['Dismiss an echo','Pressing the Echo key or button while an echo is playing now dismisses it, including any repeats left. The next press starts a new recording straight away. Presses in the first 0.4s of playback are ignored, so ending a recording late does not throw it away.'],
  ['Missing Spire rewards','Saves that missed a Spire reward because rewards moved between patches now receive it when the game loads: an emptied coffer always gives what it holds today. Older saves that have cleared floor 40 are given the Spire Seal once, with a notice at the next dawn. Also fixed: emptying the coffers of Sanctum V and VI no longer hands out Sunsteel and the Spire Seal early.'],
  ['Lingering Charge in the Spire','Inside the Sundered Spire, each foe can now take only one Lingering Charge jolt per second, and every jolt on the same foe is 10% weaker than the one before, down to 30% strength. Packed floors no longer clear themselves. Direct bolts (cast or from Mainspring Trigger) are unchanged, and so is Lingering Charge everywhere else.'],
@@ -129,7 +130,7 @@ enemies:{
  boss:{name:'Grimtusk',boss:1,where:'The northern hollow above Ashbrook',notes:'The great boar. Its head claims the bounty from Mayor Aldous (repeatable every dawn) and the East Gate key.'},
  knight:{name:'Ember Knight',where:'Ember Reach',notes:'Armored melee. Sunder helps.'},
  cult:{name:'Cultist',where:'Ember Reach',notes:'Throws fire.'},
- arb:{name:'Arbalist',where:'Ember Reach',notes:'Ranged single bolts every 2 to 3 seconds.'},
+ arb:{name:'Arbalist',where:'Ember Reach',notes:'Ranged single bolts every 2 to 3 seconds. Not a creature of fire: burning ground costs it 12.5% of its health a second, so press in close and drive it back into a fire pit.'},
  champ:{name:'Sir Cinderhelm',boss:1,where:'The keep at the end of Ember Reach',notes:'Drops the Time-Locked Emberheart Pendant (sword damage; Godric trusts the wearer; wakes the Praying Knight).'},
  sum:{name:'Ignivar, the Summoned',boss:1,where:'The summoning circle, far east of Ember Reach',notes:'Answers once the three summoning stones are down. Guards the Phase 4 gate.'},
  fwolf:{name:'Frost Wolf',where:'Rimeholt',notes:'Pack hunter; frost slows.'},
@@ -168,8 +169,8 @@ enemies:{
 },
 
 powers:[
- {name:'Sword',how:'Forged by Godric in Ashbrook each loop (Boots, key, moonpetal, forge). Swordcraft, Wide Arc, Quick Hands and Blade Mastery improve it.',keys:'Space, J or K'},
- {name:'Dash',how:'Always available.',keys:'Shift or L',ups:['dash']},
+ {name:'Sword',how:'Forged by Godric in Ashbrook each loop (Boots, key, moonpetal, forge). Swordcraft, Wide Arc, Quick Hands and Blade Mastery improve it.',keys:'Space or Numpad 5 (rebindable)'},
+ {name:'Dash',how:'Always available.',keys:'Numpad 0 (rebindable)',ups:['dash']},
  {name:'Gale Slash',how:'An Arcane upgrade: each swing sends a cutting wind. Far Wind, Rebounding Gale, Gale Split and Tempest Focus build on it.',ups:['gale','grange','bounce','split','focus']},
  {name:'Orbiting Knives',how:'Granted by the third Spire sanctum (floor 15).',ups:['kn_n','kn_s','kn_d']},
  {name:'Wisp Lantern',how:'Granted by the fifth Spire sanctum (floor 25); Brighter Wisp is taught by the sixth. Saves that already opened those coffers get them on load. Passive: wherever it is dark (Spire Dusk floors and the Summit, the Gloamfell after dusk, the Clock Tower) your circle of light grows from about 4 tiles to about 7, or about 10 with Brighter Wisp. It only lights the way: Hollows still need beacon light, the Lance or Sunsteel.',ups:['li_r']},

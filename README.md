@@ -22,15 +22,16 @@ You wake in the Hollow Glade beside an old sundial. When its shadow reaches the 
 
 | Action | Keys |
 |---|---|
-| Walk | Arrows or WASD (touch: hold where you want to go) |
-| Talk, read, use | E or Enter |
-| Strike | Space, J or K |
-| Dash | Shift or L |
-| Satchel and journal | I, Tab or Q |
-| End the loop early and bank your purse | Hold R for 2.5 seconds |
+| Walk | WASD or arrows (touch: hold where you want to go) |
+| Talk, read, use | E or Numpad Enter |
+| Strike | Space or Numpad 5 |
+| Dash | Numpad 0 |
+| Chain Bolt, Prism Lance, Echo Bell (once learned) | Numpad 1, 2, 3 |
+| Satchel and journal | Tab |
+| End the loop early and bank your purse | Hold P for 2.5 seconds |
 | Upgrade screen | 1 to 6 buy, Enter starts the next loop |
 
-Spells you learn later add their own keys, and the in-game Tutorial tab explains each one as it opens up.
+Gamepads are supported. Every key and button can be changed in the game under Settings, Controls, and the in-game Tutorial tab explains each spell as it opens up.
 
 ## Running it yourself
 
