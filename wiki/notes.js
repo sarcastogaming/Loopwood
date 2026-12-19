@@ -6,6 +6,7 @@ window.WIKI_NOTES={
 updated:'Final act complete (Iron Door, Clock Tower, Regent, ending)',
 
 changelog:[
+ ['Beta feedback: menus and lighting','The save code buttons on the title and upgrade screens, and the back-up reminder, are gone: saves are exported and imported from Settings only. The space bar no longer scrolls the web page in menus. Fixed: the screen darkened toward its edges in the southern part of every region; only the Undercroft, the halls beneath it and the Sunken Clockworks are dim now. The prompt over people and things, and the arrow in conversations, now show your own talk key if you changed it.'],
  ['Beta feedback: the basalt maze, and hazards that hurt foes','Ember Reach\'s basalt maze has one wall opened, so the way to the summoning stone is 10% shorter (217 steps instead of 241); everything else in it is where it was. Burning ground, lingering flames and frost now hurt foes too, if they are not of that element: 12.5% of their full health a second while they stand in it, ignoring armor. So an Arbalist can be led into a fire pit, but Ember Knights and Cultists do not burn, and frost creatures do not freeze. It only works on foes that are already hunting you. Crowned foes and chiefs take a third of it; bosses, Hollows, Cairn Wardens and Bellwraiths none. It works in the Spire as well.'],
  ['Dismiss an echo','Pressing the Echo key or button while an echo is playing now dismisses it, including any repeats left. The next press starts a new recording straight away. Presses in the first 0.4s of playback are ignored, so ending a recording late does not throw it away.'],
  ['Missing Spire rewards','Saves that missed a Spire reward because rewards moved between patches now receive it when the game loads: an emptied coffer always gives what it holds today. Older saves that have cleared floor 40 are given the Spire Seal once, with a notice at the next dawn. Also fixed: emptying the coffers of Sanctum V and VI no longer hands out Sunsteel and the Spire Seal early.'],
@@ -228,7 +229,7 @@ npc:{
 testing:[
  'Each section is generated from the game file, so numbers here match the build you are playing.',
  'Solutions are folded away. Open them only when you are stuck or checking a bug.',
- 'When reporting, say where (region and spot), which loop, your key upgrades, what you expected and what happened. A save code (Satchel, Save code, Export) helps a lot.',
+ 'When reporting, say where (region and spot), which loop, your key upgrades, what you expected and what happened. A save code (Settings, Save code, Export) helps a lot.',
  'Quest progress that is not finished is lost at dawn. Gates, mirrors and tower floors reset each loop unless noted as permanent.'
 ]
 };

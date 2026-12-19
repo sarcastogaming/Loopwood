@@ -138,19 +138,19 @@ kbd{font:inherit;font-size:13px;border:1px solid currentColor;padding:0 4px;marg
 <div id="title" class="screen"><div class="panel center">
 <h2 class="logo">Loopwood</h2>
 <p>You wake in the Hollow Glade beside an old sundial, your limbs heavy as stone. The shadow on the dial races toward its mark. When it gets there, you die, and the morning begins again.</p>
-<button id="wake" class="big">Wake</button><br><button id="saveB2" class="ghost iob">Import / export save</button>
+<button id="wake" class="big">Wake</button>
 <p class="small"><span id="hintK">WASD to move · E to talk · Space to strike · Numpad 0 to dash</span> · touch and hold to walk · change keys in Settings</p>
 </div></div>
 <div id="shop" class="screen" hidden><div class="panel">
 <div class="top pin"><h2 id="sh">Loop 1 ends</h2><div class="topR"><div class="bank"><img id="bankI" alt=""><b id="bank">0</b><span>tokens</span></div><button id="buyAll" class="ghost">Buy all affordable</button><label id="spawnL" hidden>Wake at <select id="spawn"></select></label><button id="begin" class="big">Begin loop ▸</button></div></div>
-<p id="bakR" class="p2" hidden>Your progress lives only in this browser. Clearing site data erases it. <button id="bakB" class="ghost iob">Back up my save</button></p><p id="ss"></p>
+<p id="ss"></p>
 <div id="cards" class="grid"></div>
 <div id="smith"></div>
 <div id="arcane"></div>
 <div id="rime"></div>
 <div id="know"></div>
 <p id="hint"></p>
-<div class="shopfoot"><p id="tlline"></p><button id="saveB3" class="ghost iob">Save code</button></div>
+<div class="shopfoot"><p id="tlline"></p></div>
 </div></div>
 <div id="bag" class="screen" hidden><div class="panel">
 <div class="top"><h2>Satchel</h2><button id="bagX" class="big">Close (Tab)</button></div>
@@ -191,7 +191,7 @@ kbd{font:inherit;font-size:13px;border:1px solid currentColor;padding:0 4px;marg
 <div><h2>Number format</h2><p>How token amounts are written everywhere in the game: your purse, the bank, prices and rewards.</p><div class="row nfmt"><button class="ghost" data-nf="0">Plain: 3240 · 3240000</button><button class="ghost" data-nf="1">Commas: 3,240 · 3,240,000</button><button class="ghost" data-nf="2">Short: 3.24K · 3.24M</button></div></div>
 <div id="ctl"><h2>Controls</h2><p>Every action can have up to four keys. Press <b>+ Add key</b>, then the key you want; click a key to remove it. A key can only do one thing, so taking it for one action frees it from another. The Chain Bolt, Prism Lance and Echo Bell sit on <b>Numpad 1, 2 and 3</b> by default, with dash on <b>Numpad 0</b> and strike on <b>Numpad 5</b> (or Space), so your right hand can rest on the number pad while your left walks.</p><div id="binds"></div><div class="row"><button id="bindReset" class="ghost">Reset keys to defaults</button></div>
 <h3>Gamepad</h3><p>Any standard gamepad works, and its buttons are set in the list above with <b>+ Pad button</b>: press it, then the button on your pad. Buttons are named the Xbox way (on a PlayStation pad, A is Cross, B Circle, X Square, Y Triangle, LB L1, RB R1). By default: <b>A</b> strike (and talk or read when you have no sword), <b>X</b> talk, read, use, <b>B</b> dash, <b>Y</b> Chain Bolt, <b>RB</b> Prism Lance, <b>LB</b> Echo Bell, <b>Start</b> satchel. Ending the loop has no pad button until you give it one; it then works while you hold it. Always the same: the <b>left stick or D-pad</b> walks, <b>A</b> moves dialogue on and answers choices, <b>B</b> backs out, and on the upgrade screen the D-pad moves between buttons, A presses and <b>Start</b> begins the next loop.</p><p class="p2" id="padst">No gamepad found. Plug one in and press any button.</p></div>
-<div><h2>Save code</h2><p>Export your progress as a code to keep it safe or move it to another browser, or import a code you saved earlier. Codes from older versions work too.</p><div class="row"><button id="saveB" class="ghost">Export or import a save</button></div></div>
+<div><h2>Save code</h2><p>Your progress lives only in this browser, and clearing its site data erases it. Export your progress as a code to keep it safe or move it to another browser, or import a code you saved earlier. Codes from older versions work too.</p><div class="row"><button id="saveB" class="ghost">Export or import a save</button></div></div>
 <div><h2>Start over</h2><p>Erase every upgrade, item and quest and begin again from the first dawn. Export a save code first if you might want it back.</p><div class="row"><button id="reset" class="ghost">Forget all progress</button></div></div>
 </section>
 <script>
@@ -1689,9 +1689,7 @@ function openShop(){state='shop';syncSpawn();padKey=null;clearFloats();$('shop')
  const why=reason==='hurt'?'The woods were crueler than your heart was stout.':reason==='time'?"The sundial's shadow reached its mark.":reason==='ended'?'You let the dawn take you early.':'';
  const cf=Math.floor(carried),got=cf?` You banked ${nf(cf)} token${cf>1?'s':''}.`:' Your purse was empty.';
  $('ss').textContent=why+got+(gotGift?' Yet as the world fades, one strange token lingers in your palm (+1).':'')+(lastFull?' Your purse overflowed.':'')+(lostItems.length?' '+lostItems.map(i=>'Your '+ITEMS[i].name).join(', ')+' crumbled to sand.':'');
- bakRemind();renderShop();setTimeout(()=>$('begin').focus({preventScroll:true}),30)}
-// Nudge players to export a save code: after the ending, and every 25 loops since their last export.
-function bakRemind(){$('bakR').hidden=!((S.won&&!S.bakWon)||S.loops-(S.bakAt||0)>=25)}
+ renderShop();setTimeout(()=>$('begin').focus({preventScroll:true}),30)}
 function hintText(){const l=S.lv;
  if(S.refundMsg){const r=S.refundMsg;S.refundMsg=0;save();return `Upgrades now come in many small steps. Everything you had bought was refunded: ${nf(r)} tokens are back in your bank.`}
  if(l.speed===0)return S.bank>=1?'One token buys one shuffling step. Take Swift Feet.':'Wait out the dawn.';
@@ -2975,7 +2973,7 @@ const KA=a=>{const k=(BIND[a]||[]).map(keyName);return k.length?k.join(' or '):'
 const KDEF={'Space or Numpad 5':'strike','E or Numpad Enter':'talk','Numpad 0':'dash','Numpad 1':'bolt','Numpad 2':'lance','Numpad 3':'echo'};
 function kt(t){return String(t).replace(/Space or Numpad 5|E or Numpad Enter|Numpad [0-3](?![0-9])/g,m=>KA(KDEF[m]))}
 function keyDoc(){const mv=['up','left','down','right'].map(K);document.querySelectorAll('[data-k]').forEach(el=>{const a=el.dataset.k;el.textContent=a==='move'?(mv.every(x=>x.length===1)?mv.join(''):mv.join('/'))+(BIND.up.length>1?' (or '+BIND.up.slice(1).concat(BIND.left.slice(1),BIND.down.slice(1),BIND.right.slice(1)).map(keyName).join('/')+')':''):a==='ech3'?[K('bolt'),K('lance'),K('echo')].join(', '):KA(a)})}
-function keyLabels(){keyDoc();const eb=$('endb');if(eb)eb.textContent='End loop (hold '+K('end')+')';const bx=$('bagX');if(bx)bx.textContent='Close ('+K('bag')+')';const hn=$('hintK');if(hn)hn.textContent=`${(m=>m.every(x=>x.length===1)?m.join(''):m.join('/'))(['up','left','down','right'].map(K))} to move · ${K('talk')} to talk · ${K('strike')} to strike · ${K('dash')} to dash`;if(typeof renderInv==='function'&&state==='play')renderInv()}
+function keyLabels(){keyDoc();const dk=document.querySelector('#dlg>span');if(dk)dk.textContent=K('talk')+' ▸';const eb=$('endb');if(eb)eb.textContent='End loop (hold '+K('end')+')';const bx=$('bagX');if(bx)bx.textContent='Close ('+K('bag')+')';const hn=$('hintK');if(hn)hn.textContent=`${(m=>m.every(x=>x.length===1)?m.join(''):m.join('/'))(['up','left','down','right'].map(K))} to move · ${K('talk')} to talk · ${K('strike')} to strike · ${K('dash')} to dash`;if(typeof renderInv==='function'&&state==='play')renderInv()}
 function saveBind(){try{localStorage.setItem('loopwood.keys2',JSON.stringify(BIND))}catch(e){}hudKey='';renderBinds();keyLabels()}
 function renderBinds(){const el=$('binds');if(!el)return;el.innerHTML=ACTS.map(([a,n])=>`<div class="bind"><span>${n}</span><span class="bk">${BIND[a].length?BIND[a].map((c,i)=>`<button class="ghost kc" data-a="${a}" data-i="${i}" title="Remove this key">${keyName(c)} <b>x</b></button>`).join(''):'<em>No key</em>'}<button class="ghost kadd${binding===a?' on':''}" data-add="${a}">${binding===a?'Press a key (Esc cancels)':'+ Add key'}</button></span><span class="bk pk">${PB0[a]?(PBIND[a].length?PBIND[a].map((b,i)=>`<button class="ghost kc" data-pa="${a}" data-i="${i}" title="Remove this button">Pad ${PADN[b]} <b>x</b></button>`).join(''):'<em>No pad button</em>')+`<button class="ghost kadd${padBinding===a?' on':''}" data-padd="${a}">${padBinding===a?'Press a pad button (Esc cancels)':'+ Pad button'}</button>`:'<em>Pad: left stick or D-pad</em>'}</span></div>`).join('')}
 $('binds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){padBinding=null;binding=binding===b.dataset.add?null:b.dataset.add;renderBinds();return}if(b.dataset.padd){binding=null;padBinding=padBinding===b.dataset.padd?null:b.dataset.padd;renderBinds();return}if(b.dataset.a){BIND[b.dataset.a].splice(+b.dataset.i,1);saveBind()}if(b.dataset.pa){PBIND[b.dataset.pa].splice(+b.dataset.i,1);savePad()}});
@@ -3052,6 +3050,8 @@ function playAct(a){
  if(a==='echo'){echoTap();return}}
 
 /* ---------- input ---------- */
+/* Space never scrolls the page while the game or its settings are up: menus, the dying fade, anywhere. Buttons and text boxes still get it */
+addEventListener('keydown',e=>{if((e.code==='Space'||e.key===' ')&&(tab==='game'||tab==='settings')&&!(e.target.closest&&e.target.closest('button,select,input,textarea,a,[contenteditable]')))e.preventDefault()},true);
 addEventListener('keydown',e=>{if(tab!=='game')return;const k=e.key.toLowerCase(),a=actOf(e.code);initAudio();
  if(state==='shop'){if(k>='1'&&k<='6'){{const id=shopOrder()[+k-1];if(id)buy(id)}e.preventDefault()}else if(k==='enter'&&!(document.activeElement&&/^(BUTTON|SELECT)$/.test(document.activeElement.tagName))){startLoop();e.preventDefault()}return}
  if(state==='title'){if(k==='enter'||a==='talk'){$('wake').click();e.preventDefault()}return}
@@ -3104,12 +3104,12 @@ let ioPending=null;
 function openIO(){ioPending=null;$('ioTxt').value='';$('ioMsg').textContent='';$('ioMsg').className='';$('ioOk').hidden=true;$('saveio').hidden=false}
 function closeIO(){$('saveio').hidden=true;ioPending=null}
 function ioSay(t,cls){$('ioMsg').textContent=t;$('ioMsg').className=cls||''}
-$('ioExp').onclick=()=>{S.bakAt=S.loops;if(S.won)S.bakWon=true;$('bakR').hidden=true;save();const c=exportCode();$('ioTxt').value=c;$('ioTxt').focus();$('ioTxt').select();$('ioOk').hidden=true;ioPending=null;
+$('ioExp').onclick=()=>{save();const c=exportCode();$('ioTxt').value=c;$('ioTxt').focus();$('ioTxt').select();$('ioOk').hidden=true;ioPending=null;
  const ok=()=>ioSay('Copied. Keep it somewhere safe: '+saveSummary(S),'ok'),man=()=>ioSay('Selected: press Ctrl+C (or ⌘C) to copy it. '+saveSummary(S),'ok');
  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(ok,()=>{try{document.execCommand('copy')?ok():man()}catch(e){man()}});else document.execCommand('copy')?ok():man()}catch(e){man()}};
 $('ioImp').onclick=()=>{try{ioPending=parseCode($('ioTxt').value);ioSay('Found: '+saveSummary(ioPending)+' This replaces your current progress.','warn');$('ioOk').hidden=false}catch(e){ioPending=null;$('ioOk').hidden=true;ioSay(typeof e==='string'?e:'Could not read that code.','err')}};
 $('ioOk').onclick=()=>{if(!ioPending)return;try{localStorage.setItem(KEY,JSON.stringify(ioPending))}catch(e){ioSay('Could not write the save in this browser.','err');return}ioSay('Imported. Reloading…','ok');setTimeout(()=>location.reload(),250)};
-$('ioX').onclick=closeIO;for(const id of['saveB','saveB2','saveB3','bakB'])$(id).onclick=openIO;
+$('ioX').onclick=closeIO;$('saveB').onclick=openIO;
 $('saveio').addEventListener('keydown',e=>e.stopPropagation());
 let resetArm=false;$('reset').onclick=()=>{if(!resetArm){resetArm=true;$('reset').textContent='Click again to forget everything';setTimeout(()=>{resetArm=false;$('reset').textContent='Forget all progress'},4000);return}
  S=JSON.parse(JSON.stringify(DEF));save();resetArm=false;$('reset').textContent='Forget all progress';state='title';$('shop').hidden=true;$('dlg').hidden=true;dlg=null;$('title').hidden=false;$('wake').textContent='Wake';p={x:SX,y:SY,f:'d',walk:0};hp=1;loopT=0;loopLen=10;carried=0;coins.splice(0,coins.length,...coins.filter(c=>!c.temp));for(const c of coins)c.taken=false;enemies=[];boss=null;bossOn=false;clearFloats();hudKey='';items=[];worldItems=[];gateOpenLoop=false;bagOpen=false;$('bag').hidden=true;$('inv').hidden=true;$('endb').hidden=true};
@@ -3292,6 +3292,8 @@ function update(dt){
 
 /* ---------- render ---------- */
 let camX=0,camY=0;
+/* Only the sewers, the halls below them and the Clockworks are dim; everywhere else under the old line (forest, Ember Reach, the marsh, the Palace, the Spire) is lit normally */
+const underground=()=>cw?!bdz&&!glz:p.y>=MH0*T?p.x>=CX0*T:p.x>=CW0*T&&p.y>=40*T;
 const vig=document.createElement('canvas');vig.width=W;vig.height=H;{const v=vig.getContext('2d'),g=v.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(6,12,8,.6)');v.fillStyle=g;v.fillRect(0,0,W,H)}
 function drawCoin(c,t){const ph=c.x*.13+c.y*.07,bob=Math.round(Math.sin(t*3+ph)*1.5),w=Math.max(1,Math.round(4*Math.abs(Math.cos(t*2.6+ph)))),x=Math.round(c.x),y=Math.round(c.y)-3+bob;
  const cols=c.v>=50000?['#5a2a00','#ffb03a','#fff8d0']:c.v>=10000?['#06382a','#2ae8b0','#e0fff4']:c.v>=1000?['#0a1a4a','#3a7aff','#cfe8ff']:c.v>=100?['#4a0a14','#e02a4a','#ffb0c0']:c.v>=10?['#5a3a08','#f2c14e','#fff1a8']:c.v>=3?['#3a4250','#c8d2dc','#ffffff']:['#4a2408','#d0843a','#f0c080'],r=c.v>=50000?7:c.v>=10000?6:c.v>=10?5:4;if(c.v>=50000&&Math.random()<.15)parts.push({x:c.x+(Math.random()-.5)*12,y:c.y-4-Math.random()*8,vx:0,vy:-14,t:0,l:.5,c:'#fff1a8'});
@@ -3423,11 +3425,11 @@ function render(t){
  if(!cw&&p.x>FX0*T-W/2&&p.x<CX0*T-W/2){cx.fillStyle='rgba(140,190,240,.08)';cx.fillRect(0,0,W,H)}
  if(p.x>(PS.x0-12)*T&&p.x<(THR.x1+4)*T&&p.y>(PS.y0-8)*T&&p.y<(PS.y1+8)*T){const g=gust();if(g){const n=g===2?70:18,sp=g===2?700:260;for(let i=0;i<n;i++){const yy=(i*53.7)%H,xx=W-((t*sp+i*97)%(W+60)),ln=g===2?16+(i%3)*8:7;cx.fillStyle=i%2?'rgba(90,130,190,.55)':'rgba(255,255,255,.9)';cx.fillRect(xx|0,yy|0,ln,1);cx.fillStyle='rgba(90,130,190,.3)';cx.fillRect((xx|0)+2,(yy|0)+1,ln-4,1)}if(g===2){cx.fillStyle='rgba(230,242,255,.14)';cx.fillRect(0,0,W,H)}}}
  if(blizzard()&&inArb(p.x,p.y)){cx.fillStyle='rgba(225,238,252,.2)';cx.fillRect(0,0,W,H);const a=loopT*.35,vx=Math.cos(a),vy=Math.sin(a);for(let i=0;i<110;i++){const sp=180+(i%5)*40,xx=((i*71.3+vx*t*sp)%W+W)%W,yy=((i*37.9+vy*t*sp+(i%7)*20)%H+H)%H;cx.fillStyle=i%3?'rgba(255,255,255,.85)':'rgba(140,180,220,.6)';cx.fillRect(xx|0,yy|0,i%4?2:3,1)}}
- if(p.y>37*T&&!bdz&&!glz&&!(p.x>=CW0*T&&p.y<40*T)){const gx=p.x-camX,gy=p.y-camY-8,g=cx.createRadialGradient(gx,gy,40,gx,gy,190);g.addColorStop(0,'rgba(0,6,0,.1)');g.addColorStop(1,cw?'rgba(6,4,0,.55)':'rgba(0,6,0,.78)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ if(underground()){const gx=p.x-camX,gy=p.y-camY-8,g=cx.createRadialGradient(gx,gy,40,gx,gy,190);g.addColorStop(0,'rgba(0,6,0,.1)');g.addColorStop(1,cw?'rgba(6,4,0,.55)':'rgba(0,6,0,.78)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  statueGlow(cx);drawBolts(t);cx.drawImage(vig,0,0);tubeFx(cx);
  if(state==='dying'){cx.globalAlpha=clamp(dieT/1.3,0,1);cx.fillStyle='#fff8e8';cx.fillRect(0,0,W,H);cx.globalAlpha=1}
  for(const f of floats){f.e.style.left=((f.x-camX)/W*100)+'%';f.e.style.top=((f.y-f.t*14*1.1/f.l-camY)/H*100)+'%';f.e.style.opacity=f.t>f.l-.4?(f.l-f.t)/.4:1}
- const tk=$('talk');if(state==='play'&&near&&!dlg&&!tubeR){const vb='E · '+verbFor(near);if(tk.textContent!==vb)tk.textContent=vb;tk.hidden=false;tk.style.left=((near.x-camX)/W*100)+'%';tk.style.top=((near.y-24-camY)/H*100)+'%'}else if(!tk.hidden)tk.hidden=true;
+ const tk=$('talk');if(state==='play'&&near&&!dlg&&!tubeR){const vb=K('talk')+' · '+verbFor(near);if(tk.textContent!==vb)tk.textContent=vb;tk.hidden=false;tk.style.left=((near.x-camX)/W*100)+'%';tk.style.top=((near.y-24-camY)/H*100)+'%'}else if(!tk.hidden)tk.hidden=true;
  $('hud').style.visibility=state==='play'||state==='dying'?'visible':'hidden';
  if(state==='play'||state==='dying')hud();
  zClock();
